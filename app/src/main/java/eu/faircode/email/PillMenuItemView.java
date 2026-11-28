@@ -86,7 +86,11 @@ public class PillMenuItemView extends ListMenuItemView {
             custom = (content != null && title != null &&
                     CustomThemeColors.isCustomTheme(getContext()));
             if (custom) {
-                titleColors = title.getTextColors();
+                // The label of a row has a role of its own; disabled rows are dimmed
+                int label = MenuPills.color(getContext(), R.color.customColorMenuLabel);
+                titleColors = new ColorStateList(
+                        new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}},
+                        new int[]{ColorUtils.setAlphaComponent(label, MenuPills.DISABLED_ALPHA), label});
                 padStart = content.getPaddingStart();
                 padTop = content.getPaddingTop();
                 padEnd = content.getPaddingEnd();
@@ -129,8 +133,23 @@ public class PillMenuItemView extends ListMenuItemView {
         ViewParent parent = getParent();
         if (custom && parent instanceof AbsListView) {
             AbsListView list = (AbsListView) parent;
-            if (!(list.getSelector() instanceof ColorDrawable))
+            if (!(list.getSelector() instanceof ColorDrawable)) {
                 list.setSelector(new ColorDrawable(Color.TRANSPARENT));
+                // The stock scroll bar stands flush against the frame of the
+                // menu and merges with it into one thick border. Keep it as
+                // thick, in the colour of the frame but a little fainter, and
+                // stand it clear of the frame on every side.
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    int frame = MenuPills.color(getContext(), R.color.customColorMenuFrame);
+                    android.graphics.drawable.GradientDrawable thumb = new android.graphics.drawable.GradientDrawable();
+                    thumb.setColor(ColorUtils.setAlphaComponent(frame, Math.round(Color.alpha(frame) * 0.7f)));
+                    thumb.setCornerRadius(dp(3));
+                    list.setVerticalScrollbarThumbDrawable(new android.graphics.drawable.InsetDrawable(
+                            thumb, 0, dp(6), dp(5), dp(6)));
+                    list.setVerticalScrollbarTrackDrawable(null);
+                    list.setScrollBarSize(dp(11));
+                }
+            }
         }
     }
 
@@ -142,7 +161,8 @@ public class PillMenuItemView extends ListMenuItemView {
         boolean pill = (!checkable && !header);
         boolean destructive = (pill && MenuPills.isDestructive(id));
 
-        int color = (destructive ? MenuPills.warning(context) : MenuPills.accent(context));
+        int color = (destructive ? MenuPills.warning(context)
+                : MenuPills.color(context, R.color.customColorMenuRowFrame));
         if (!item.isEnabled())
             color = ColorUtils.setAlphaComponent(color, MenuPills.DISABLED_ALPHA);
 
@@ -188,8 +208,10 @@ public class PillMenuItemView extends ListMenuItemView {
                 if (child.getTag() == null) {
                     CheckBox cb = (CheckBox) child;
                     cb.setButtonDrawable(new SwitchDrawable(
-                            MenuPills.accent(context), MenuPills.switchOff(context),
+                            MenuPills.color(context, R.color.customColorSwitchOnTrack), MenuPills.switchOff(context),
                             dp(44), dp(24), dp(2)));
+                    // The tint of a selection mark would paint over the switch
+                    androidx.core.widget.CompoundButtonCompat.setButtonTintList(cb, null);
                     cb.setBackground(null);
                     // A long label stops short of the switch
                     ViewGroup.MarginLayoutParams clp = (ViewGroup.MarginLayoutParams) cb.getLayoutParams();

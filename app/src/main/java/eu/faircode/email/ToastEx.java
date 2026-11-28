@@ -49,6 +49,13 @@ public class ToastEx extends Toast {
 
         TextView tv = view.findViewById(android.R.id.message);
         tv.setTextColor(Helper.resolveColor(ctx, R.attr.colorInfoForeground));
+        // shiroikuma fork: a toast of the Custom theme is a framed panel in its own roles
+        if (CustomThemeColors.isCustomTheme(ctx)) {
+            view.setBackground(SkWidgets.panel(ctx,
+                    CustomThemeColors.color(ctx, R.color.customColorToastGround),
+                    CustomThemeColors.color(ctx, R.color.customColorToastFrame), 2, 8));
+            tv.setTextColor(CustomThemeColors.color(ctx, R.color.customColorToastText));
+        }
         tv.setText(text);
         toast.setView(view);
         toast.setDuration(duration);

@@ -27,6 +27,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatViewInflater;
 import androidx.appcompat.widget.AppCompatButton;
+import androidx.appcompat.widget.AppCompatCheckBox;
+import androidx.appcompat.widget.AppCompatRadioButton;
+import androidx.appcompat.widget.SwitchCompat;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.AppCompatTextView;
@@ -106,7 +111,53 @@ public class AppCompatViewInflaterEx extends AppCompatViewInflater {
         if ("androidx.core.widget.NestedScrollView".equals(name))
             return new FixedNestedScrollView(context, attrs);
 
+        // shiroikuma fork: the switches and floating buttons of the Custom theme
+        try {
+            if (CustomThemeColors.isCustomTheme(context)) {
+                if ("androidx.appcompat.widget.SwitchCompat".equals(name)) {
+                    SwitchCompat sw = new SwitchCompat(context, attrs);
+                    SkWidgets.styleSwitch(sw);
+                    SkWidgets.rowIcon(sw);
+                    return sw;
+                }
+                if ("com.google.android.material.floatingactionbutton.FloatingActionButton".equals(name)) {
+                    FloatingActionButton fab = new FloatingActionButton(context, attrs);
+                    SkWidgets.styleFab(fab);
+                    return fab;
+                }
+            }
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
+
         return super.createView(context, name, attrs);
+    }
+
+    // shiroikuma fork: selection marks in their own colour roles
+    @NonNull
+    @Override
+    protected AppCompatCheckBox createCheckBox(Context context, AttributeSet attrs) {
+        AppCompatCheckBox box = super.createCheckBox(context, attrs);
+        try {
+            if (CustomThemeColors.isCustomTheme(context))
+                SkWidgets.styleMark(box, false);
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
+        return box;
+    }
+
+    @NonNull
+    @Override
+    protected AppCompatRadioButton createRadioButton(Context context, AttributeSet attrs) {
+        AppCompatRadioButton radio = super.createRadioButton(context, attrs);
+        try {
+            if (CustomThemeColors.isCustomTheme(context))
+                SkWidgets.styleMark(radio, true);
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
+        return radio;
     }
 
     @NonNull
@@ -134,6 +185,14 @@ public class AppCompatViewInflaterEx extends AppCompatViewInflater {
         AppCompatButton button = super.createButton(context, attrs);
         try {
             Pills.apply(button);
+            if (CustomThemeColors.isCustomTheme(context)) {
+                int id = button.getId();
+                if (id != View.NO_ID && id != android.R.id.button1 &&
+                        id != android.R.id.button2 && id != android.R.id.button3 &&
+                        id != com.google.android.material.R.id.snackbar_action &&
+                        button.getText().length() > 0)
+                    SkWidgets.rowIcon(button, R.drawable.twotone_launch_24);
+            }
         } catch (Throwable ex) {
             Log.e(ex);
         }
