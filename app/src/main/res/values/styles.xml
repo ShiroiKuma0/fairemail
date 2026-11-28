@@ -711,6 +711,13 @@
          grey colorBackgroundFloating surface. -->
     <style name="AlertDialogCustom" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/custom_dialog_background</item>
+        <item name="android:textColorPrimary">@color/customColorDialogText</item>
+        <item name="android:textColorAlertDialogListItem">@color/customColorDialogListItem</item>
+        <item name="android:windowTitleStyle">@style/DialogTitleCustom</item>
+    </style>
+
+    <style name="DialogTitleCustom" parent="Base.DialogWindowTitle.AppCompat">
+        <item name="android:textColor">@color/customColorDialogTitle</item>
     </style>
 
     <!-- Custom theme popup menu: black background with a yellow border, replacing
@@ -781,10 +788,10 @@
         <item name="android:textColor">@color/customColorTextPrimary</item>
         <item name="android:textColorPrimary">@color/customColorTextPrimary</item>
         <item name="android:textColorPrimaryDisableOnly">@color/customColorTextPrimary</item>
-        <item name="android:textColorSecondary">@color/customColorTextPrimary</item>
-        <item name="android:textColorTertiary">@color/customColorTextPrimary</item>
+        <item name="android:textColorSecondary">@color/customColorTextSecondary</item>
+        <item name="android:textColorTertiary">@color/customColorTextTertiary</item>
         <item name="android:textColorHint">@color/customColorHint</item>
-        <item name="android:textColorAlertDialogListItem">@color/customColorTextPrimary</item>
+        <item name="android:textColorAlertDialogListItem">@color/customColorDialogListItem</item>
         <item name="android:textColorLink">@color/customColorLink</item>
         <item name="android:textColorLinkInverse">@color/customColorLink</item>
 
@@ -795,10 +802,23 @@
         <item name="colorSeparator">@color/customColorSeparator</item>
         <item name="colorWarning">@color/customColorWarning</item>
 
-        <item name="colorDrawerBackground">@color/customColorBackground</item>
-        <item name="colorDrawerText">@color/customColorTextPrimary</item>
+        <item name="colorDrawerBackground">@color/customColorDrawerBackground</item>
+        <item name="colorDrawerText">@color/customColorDrawerText</item>
         <item name="colorDrawerScrim">@android:color/transparent</item>
-        <item name="colorCardBackground">@color/customColorBackground</item>
+        <item name="colorCardBackground">@color/customColorCardBackground</item>
+
+        <!-- Every colour attribute upstream layouts name is a role of its own -->
+        <item name="colorControlNormal">@color/customColorIcon</item>
+        <item name="colorControlActivated">@color/customColorFieldActive</item>
+        <item name="colorControlHighlight">@color/customColorRipple</item>
+        <item name="android:editTextColor">@color/customColorFieldText</item>
+        <item name="editTextColor">@color/customColorFieldText</item>
+        <item name="android:textColorHighlight">@color/customColorFieldSelection</item>
+        <item name="android:colorBackground">@color/customColorBackground</item>
+        <item name="colorBackgroundFloating">@color/customColorMenuGround</item>
+        <item name="colorError">@color/customColorError</item>
+        <item name="colorDecline">@color/customColorDecline</item>
+        <item name="colorActionBackground">@color/customColorActionBackground</item>
 
         <item name="colorFabForeground">@color/customColorFabForeground</item>
         <item name="colorFabBackground">@color/customColorFabBackground</item>
