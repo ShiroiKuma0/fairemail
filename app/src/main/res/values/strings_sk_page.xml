@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sk_page_app_settings">App settings</string>
+    <string name="sk_page_app_settings_desc">Open the settings of the app</string>
+    <string name="sk_page_sec_maintenance">Maintenance</string>
+    <string name="sk_page_reset_order">Reset section order</string>
+    <string name="sk_page_reset_order_desc">Puts the sections of this page back in their original order</string>
+    <string name="sk_page_reset_colors">Reset all colours</string>
+    <string name="sk_page_reset_colors_desc">Every colour goes back to its default</string>
+    <string name="sk_page_reset_colors_confirm">Reset all colours to their defaults?</string>
+    <string name="sk_page_colors_need_theme">The colours apply while the theme is set to Custom.</string>
+    <string name="sk_page_reset_role">Reset to default</string>
+</resources>

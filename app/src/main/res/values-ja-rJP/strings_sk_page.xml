@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sk_page_app_settings">アプリの設定</string>
+    <string name="sk_page_app_settings_desc">アプリの設定を開きます</string>
+    <string name="sk_page_sec_maintenance">メンテナンス</string>
+    <string name="sk_page_reset_order">セクションの順序をリセット</string>
+    <string name="sk_page_reset_order_desc">このページのセクションを元の順序に戻します</string>
+    <string name="sk_page_reset_colors">すべての色をリセット</string>
+    <string name="sk_page_reset_colors_desc">すべての色を既定に戻します</string>
+    <string name="sk_page_reset_colors_confirm">すべての色を既定に戻しますか？</string>
+    <string name="sk_page_colors_need_theme">色は、テーマが「カスタム」のときに適用されます。</string>
+    <string name="sk_page_reset_role">既定に戻す</string>
+</resources>
