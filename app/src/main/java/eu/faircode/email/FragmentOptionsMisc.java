@@ -371,7 +371,10 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
 
         Locale slocale = Resources.getSystem().getConfiguration().locale;
         for (String tag : getResources().getAssets().getLocales())
-            languages.add(new Pair<>(tag, Locale.forLanguageTag(tag).getDisplayName(slocale)));
+            // shiroikuma fork: the short list of the App language picker, and
+            // a language stored earlier that is no longer listed
+            if (SkLanguage.keep(getContext(), tag))
+                languages.add(new Pair<>(tag, Locale.forLanguageTag(tag).getDisplayName(slocale)));
 
         Collections.sort(languages, new Comparator<Pair<String, String>>() {
             @Override
