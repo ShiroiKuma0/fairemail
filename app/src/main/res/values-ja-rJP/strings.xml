@@ -1125,7 +1125,7 @@
     <string name="title_advanced_expand_read">展開したメッセージを既読にする</string>
     <string name="title_synchronize_now">今すぐ同期</string>
     <string name="title_synchronize_subfolders">サブフォルダー</string>
-    <string name="title_synchronize_more">さらにメッセージを取得</string>
+    <string name="title_synchronize_more">さらに/すべてのメッセージを取得</string>
     <string name="title_synchronize_more_hint">これにより、古いメッセージが 1 度だけダウンロードされます。日常的に使用されるバッテリー使用量が増加することはありません</string>
     <string name="title_synchronize_more_hint2">
         メッセージはメールサーバーの配信と同時にフェッチされ、端末に可及的速やかに保存・インデックスされます。
@@ -2012,7 +2012,7 @@
     </string>
     <string name="title_hint_important">重要</string>
     <string name="title_hint_sync">プロバイダーの速度、インターネットの接続状況、端末の性能およびメッセージの数によりメッセージのダウンロードに時間がかかる場合があります。メッセージのダウンロード中はアプリの応答が遅くなることがあります</string>
-    <string name="title_hint_sync_note">デフォルトでは、ストレージ容量とバッテリーとデータ使用量を制限するためにすべてのメッセージがダウンロードされるわけではありません。フォルダーリスト内のフォルダーを長押しし、「さらにメッセージを取得」を選択することで変更できます。</string>
+    <string name="title_hint_sync_note">デフォルトでは、ストレージ容量とバッテリーとデータ使用量を制限するためにすべてのメッセージがダウンロードされるわけではありません。フォルダーリスト内のフォルダーを長押しし、「さらに/すべてのメッセージを取得」を選択することで変更できます。</string>
     <string name="title_hint_battery">FairEmail はデフォルトでは常にメッセージの受信を待機しているため Android は FairEmail が常にアクティブであると報告します。そのため FairEmail は常にバッテリーを使用しているように見えますが実際にはそうではありません</string>
     <string name="title_hint_reformat">デフォルトでは FairEmail はプライバシーとセキュリティ上の理由からメッセージを再フォーマットします。 元のメッセージを表示するにはメッセージテキストの上にある［全画面］アイコンをタップします</string>
     <string name="title_hint_design">デザインを意図的に紛らわしくしているのではなく、豊富に機能があるため紛らわしくなってしまっています。外観はある程度カスタマイズできますが、同時に誰もが満足できるデザインは存在しないことを理解してください。</string>
@@ -2325,9 +2325,12 @@
     </string-array>
     <string-array name="fontSizeNames">
         <item>デフォルト</item>
+        <item>極小</item>
+        <item>特小</item>
         <item>小</item>
         <item>標準</item>
         <item>大</item>
+        <item>特大</item>
     </string-array>
     <string-array name="spacingNames">
         <item>コンパクト</item>
@@ -2421,4 +2424,113 @@
         <item>その他</item>
         <item>携帯</item>
     </string-array>
+    <!-- shiroikuma fork -->
+    <string name="title_setup_theme_custom">カスタム (黒地に黄色)</string>
+    <string name="title_advanced_subject_lines_narrow">折りたたみ時は件名を 2 行に折り返す</string>
+    <string name="title_advanced_subject_lines_narrow_hint">幅の狭い (折りたたんだ縦向きの) 画面でのみ有効です。件名を 1 行で切り詰める代わりに 2 行まで表示し、日付は最後の行の末尾に移動します。コンパクト表示のメッセージリストに適用されます。</string>
+    <string name="title_advanced_sender_italic">差出人を斜体で表示</string>
+    <string name="title_custom_font_section">カスタムフォント</string>
+    <string name="title_custom_font_remark">表示箇所ごとに、TTF/OTF 形式のフォントと太さを選べます。フォントは引き継がれ、フォントを指定していない項目にはデフォルトのフォントが使われます。太さは項目ごとに独立しています — 0 = フォント本来の太さ、100..900 = 指定した太さに固定。ファイルは 1 つあたり最大 20 MB です。</string>
+    <string name="title_custom_font_pick">フォントを選択…</string>
+    <string name="title_custom_font_none">— なし —</string>
+    <string name="title_custom_font_weight_label">太さ: %1$d</string>
+    <string name="title_custom_font_weight_natural">太さ: フォント本来の太さ</string>
+    <string name="title_custom_font_weight_desc">0 = フォント本来の太さを使用します。400 = 標準、700 = 太字。可変ウェイトのフォントは 100–900 の任意の値で表示され、固定ウェイトのフォントは最も近い太さで表示されます。未読による太字は +300 されます (上限 900)。</string>
+    <string name="title_custom_font_error">フォントを読み込めませんでした: %1$s</string>
+    <string name="title_ui_eim_row">エクスポート/インポート</string>
+    <string name="title_ui_eim_title">エクスポート/インポート — 白い熊 FairEmail</string>
+    <string name="title_ui_eim_desc">設定できるすべての項目 (アカウント、ルール、テンプレート、アプリの設定、UI のカスタマイズ) を、種類ごとに選んで保存または読み込みます。</string>
+    <string name="title_ui_eim_dir">エクスポート先のディレクトリ (タップして選択)</string>
+    <string name="title_ui_eim_dir_unset">未設定 — タップしてディレクトリを選択</string>
+    <string name="title_ui_eim_warn_nodir">ディレクトリがまだ設定されていません。選択するとワンタップでエクスポートできるようになります。</string>
+    <string name="title_ui_eim_warn_none">このディレクトリにはまだエクスポートがありません。</string>
+    <string name="title_ui_eim_last">前回のエクスポート: %1$s</string>
+    <string name="title_ui_eim_select_all">すべて選択</string>
+    <string name="title_ui_eim_cat_accounts">アカウントとユーザー ID</string>
+    <string name="title_ui_eim_cat_rules">フィルタールール</string>
+    <string name="title_ui_eim_cat_contacts">ローカルの連絡先</string>
+    <string name="title_ui_eim_cat_messages">ローカルのメール (本文)</string>
+    <string name="title_ui_eim_cat_attachments">メールの添付ファイル</string>
+    <string name="title_ui_eim_cat_answers">返信テンプレート</string>
+    <string name="title_ui_eim_cat_searches">保存した検索条件</string>
+    <string name="title_ui_eim_cat_channels">通知チャンネル</string>
+    <string name="title_ui_eim_cat_settings">アプリの設定</string>
+    <string name="title_ui_eim_cat_ui">UI のカスタマイズ (色 · フォント)</string>
+    <string name="title_ui_eim_export">エクスポート</string>
+    <string name="title_ui_eim_import">インポート</string>
+    <string name="title_ui_eim_none_selected">項目が選択されていません。</string>
+    <string name="title_ui_eim_export_done_title">エクスポートが完了しました</string>
+    <string name="title_ui_eim_export_ok">エクスポートしました: %1$s</string>
+    <string name="title_ui_eim_export_fail">エクスポートに失敗しました: %1$s</string>
+    <string name="title_ui_eim_import_done_title">インポートが完了しました</string>
+    <string name="title_ui_eim_import_done_body">復元した項目:\n\n%1$s\n\nすべてを反映するには再起動してください。</string>
+    <string name="title_ui_eim_import_fail">インポートに失敗しました: %1$s</string>
+    <string name="title_ui_eim_invalid">暗号化されていない FairEmail のエクスポートファイルではありません。暗号化されたバックアップには「バックアップ」タブを使用してください。</string>
+    <string name="title_ui_eim_restart_now">今すぐ再起動</string>
+    <string name="title_ui_eim_restart_later">あとで</string>
+    <string name="title_ui_automation_switch">自動化エクスポート</string>
+    <string name="title_ui_automation_switch_desc">姉妹アプリのタスクが画面を表示せずにこのエクスポートを実行できるようにし、応用管理がこのアプリをデータごとバックアップできるようにします。これにより、保存復元がほかのアプリと同じ一回の実行でこのアプリも保存できます。デフォルトで有効です。無効にすると、このアプリは外部から完全に閉ざされます。</string>
+    <string name="title_ui_automation_require_token">認可トークンを使用しますか？</string>
+    <string name="title_ui_automation_require_token_desc">オフ: どの姉妹アプリでも自動化を実行できます。オン: 呼び出し元は下のトークンも提示する必要があります。どちらの場合も、データの受け渡し口は呼び出し元のアプリ名、UID、署名証明書を確認します。</string>
+    <string name="title_ui_automation_token">自動化トークン</string>
+    <string name="title_ui_automation_copied">自動化トークンをクリップボードにコピーしました</string>
+    <string name="title_ui_automation_regenerate">再生成</string>
+    <string name="title_ui_automation_regenerate_warn">新しいトークンが生成され、クリップボードにコピーされます。古いトークンを使っているタスクは、新しいトークンを貼り付けるまですべて動作しなくなります。</string>
+    <string name="title_ui_automation_allfiles_title">すべてのファイルへのアクセス</string>
+    <string name="title_ui_automation_allfiles_body">「すべてのファイルへのアクセス」がない場合、画面を表示しないエクスポートは上のエクスポート先ディレクトリにしか書き込めず、姉妹アプリのタスクが指定したディレクトリは無視されます。データの受け渡し口にはこの権限は不要です - 応用管理が開いたファイルに書き込むためです。システム設定を今すぐ開きますか？</string>
+    <string name="title_ui_automation_contains_credentials">アカウントとユーザー ID (パスワードと OAuth トークンを暗号化されていない状態で含みます)</string>
+    <string name="title_ui_automation_data_export">応用管理用のバックアップを書き出しています</string>
+    <string name="title_ui_automation_data_import">応用管理のバックアップから復元しています</string>
+    <string name="title_custom_font_section_default">デフォルト</string>
+    <string name="title_custom_font_section_list">メッセージリスト</string>
+    <string name="title_custom_font_section_view">メッセージ表示 (閲覧時)</string>
+    <string name="title_custom_font_section_chrome">アプリの枠まわり</string>
+    <string name="title_custom_font_default">デフォルトのフォント</string>
+    <string name="title_custom_font_default_desc">下の項目のうち、独自のフォントを指定していないものに使われる予備のフォントです。ここの太さのスライダーは、デフォルトの役割で明示的に描画されるテキストにのみ適用されます (現在この役割を使う表示要素はなく、今後の項目のために確保されています)。</string>
+    <string name="title_custom_font_list_sender">メッセージリスト — 差出人</string>
+    <string name="title_custom_font_list_sender_desc">メッセージリストの各行の差出人 (From) の欄。</string>
+    <string name="title_custom_font_list_subject">メッセージリスト — 件名</string>
+    <string name="title_custom_font_list_subject_desc">メッセージリストの各行の件名。</string>
+    <string name="title_custom_font_list_preview">メッセージリスト — プレビュー</string>
+    <string name="title_custom_font_list_preview_desc">メッセージリストの各行の抜粋/プレビュー (「操作」設定で有効にしている場合)。</string>
+    <string name="title_custom_font_view_body">メッセージ表示 — 本文</string>
+    <string name="title_custom_font_view_body_desc">開いたメールの本文。</string>
+    <string name="title_custom_font_view_subject">メッセージ表示 — 件名</string>
+    <string name="title_custom_font_view_subject_desc">開いたメールのヘッダーに表示される件名。</string>
+    <string name="title_custom_font_view_sender">メッセージ表示 — 差出人</string>
+    <string name="title_custom_font_view_sender_desc">開いたメールのヘッダーに表示される差出人 (From) の行。</string>
+    <string name="title_custom_font_top_bar">上部バー/ツールバーのタイトル</string>
+    <string name="title_custom_font_top_bar_desc">すべての画面の上部アクションバーに表示されるタイトル (フォルダー名、アカウント名など)。</string>
+    <string name="title_sync_entire_folder">フォルダー全体</string>
+    <string name="title_full_sync_stop">すべてのメッセージの取得を中止</string>
+    <string name="title_full_sync_stop_short">中止</string>
+    <string name="title_full_sync_stop_group">すべてのメッセージの取得を中止 (%1$d 個のフォルダー)</string>
+    <string name="title_sync_include_subfolders">サブフォルダーを含める (%1$s)</string>
+    <string name="title_full_sync_notification">すべてのメッセージを取得しています: %1$s</string>
+    <string name="title_full_sync_listing">サーバー上のメッセージを一覧取得しています&#8230;</string>
+    <string name="title_full_sync_headers">ヘッダー %1$s / %2$s</string>
+    <string name="title_full_sync_bodies">メッセージ本文 %1$s / %2$s</string>
+    <string name="title_full_sync_stopping">中止しています&#8230;</string>
+    <!-- upstream strings missing from the Japanese translation -->
+    <string name="title_setup_account_identity_hint">名前、色、スワイプ操作はアカウントの設定で、署名とデフォルトの CC/BCC アドレスはユーザー ID の設定で変更できます。</string>
+    <string name="title_setup_outlook_passkey_hint">Microsoft からパスキーの設定を求められることがあります。モバイル端末では手順がやや分かりにくいため、この任意の手順はスキップまたはキャンセルすることを検討してください。</string>
+    <string name="title_check_gmx">2026 年 9 月 24 日までに、GMX アカウントをアプリパスワードで更新する必要があります。</string>
+    <string name="title_advanced_local_network">ローカルネットワークの権限</string>
+    <string name="title_advanced_reverse_always">すべてのフォルダーで</string>
+    <string name="title_advanced_openai_max_tokens">最大トークン数 (空欄の場合は無制限)</string>
+    <string name="title_advanced_last_cleanup">最終クリーンアップ: %1$s</string>
+    <string name="title_advanced_google_backup_remark">バックアップは、端末が画面ロックで保護されている場合にのみ実行されます</string>
+    <string name="title_advanced_import_aliases">エイリアスをインポート</string>
+    <string name="title_advanced_import_aliases_new">新しいエイリアス: %1$s</string>
+    <string name="title_lan_required">ローカルネットワークの権限が必要です</string>
+    <string name="title_user_hint">通常はメインのメールアドレスです</string>
+    <string name="title_no_message">メッセージが見つかりません</string>
+    <string name="title_created_at">作成: %1$s</string>
+    <string name="title_sort_sync">同期の有無で並べ替え</string>
+    <string name="title_share_link">リンクを共有</string>
+    <string name="title_trash_conversation">会話スレッドをごみ箱に移動</string>
+    <string name="title_no_openpgp">OpenPGP プロバイダーが見つかりません</string>
+    <string name="title_user_interaction">OpenPGP プロバイダーに転送しています</string>
+    <string name="title_search_with_importance">重要度 (端末上のみ検索)</string>
+    <string name="title_hint_vpn_settings">VPN リスト</string>
 </resources>
