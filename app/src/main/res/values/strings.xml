@@ -380,7 +380,7 @@
     <string name="title_setup_theme_white">White</string>
     <string name="title_setup_theme_black_or_white">Black or white</string>
     <string name="title_setup_theme_black_and_white">Black and white</string>
-    <string name="title_setup_theme_custom" translatable="false">Custom (yellow on black)</string>
+    <string name="title_setup_theme_custom">Custom (yellow on black)</string>
     <string name="title_setup_theme_you" translatable="false">Material You</string>
     <string name="title_setup_theme_you_mono" translatable="false">Material You mono</string>
 
@@ -672,191 +672,113 @@
     <string name="title_advanced_sender_ellipsize">If needed, shorten the sender</string>
 
     <string name="title_advanced_subject_top">Show subject above sender</string>
-    <string name="title_advanced_subject_lines_narrow" translatable="false">Wrap subject to two lines when folded</string>
-    <string name="title_advanced_subject_lines_narrow_hint" translatable="false">Only on narrow (folded-portrait) screens. The subject uses up to two lines and the date moves to the end of the last line, instead of clipping the subject to one line. Applies to the compact message list.</string>
+    <string name="title_advanced_subject_lines_narrow">Wrap subject to two lines when folded</string>
+    <string name="title_advanced_subject_lines_narrow_hint">Only on narrow (folded-portrait) screens. The subject uses up to two lines and the date moves to the end of the last line, instead of clipping the subject to one line. Applies to the compact message list.</string>
     <string name="title_advanced_subject_italic">Show subject in italics</string>
-    <string name="title_advanced_sender_italic" translatable="false">Show sender in italics</string>
-    <string name="title_custom_colors_section" translatable="false">Custom theme colours</string>
-    <string name="title_custom_colors_remark" translatable="false">Only applies when the Custom (yellow on black) theme is selected. Tap a swatch to change the colour, long-press to reset to default.</string>
+    <string name="title_advanced_sender_italic">Show sender in italics</string>
 
     <!-- section headers -->
-    <string name="title_custom_color_section_backgrounds" translatable="false">Backgrounds</string>
-    <string name="title_custom_color_section_text" translatable="false">Text</string>
-    <string name="title_custom_color_section_icons" translatable="false">Icons</string>
-    <string name="title_custom_color_section_accents" translatable="false">Message list accents</string>
-    <string name="title_custom_color_section_decorations" translatable="false">Decorations and accents</string>
-    <string name="title_custom_color_section_status" translatable="false">Status indicators</string>
-    <string name="title_custom_color_section_highlights" translatable="false">Highlights</string>
-    <string name="title_custom_color_section_menu" translatable="false">Menu icons</string>
 
     <!-- Backgrounds -->
-    <string name="title_custom_color_background" translatable="false">Background</string>
-    <string name="title_custom_color_background_desc" translatable="false">Drawer background, card backgrounds, and anywhere the window background drawable shows through.</string>
-    <string name="title_custom_color_top_bar_background" translatable="false">Top bar background</string>
-    <string name="title_custom_color_top_bar_background_desc" translatable="false">Background of the top action bar (toolbar). Affects colorPrimary.</string>
-    <string name="title_custom_color_status_bar_background" translatable="false">Status bar background</string>
-    <string name="title_custom_color_status_bar_background_desc" translatable="false">Background of the system status bar at the top of the screen. Affects colorPrimaryDark.</string>
-    <string name="title_custom_color_fab_background" translatable="false">FAB background</string>
-    <string name="title_custom_color_fab_background_desc" translatable="false">Background of the floating action button — the round circle in the bottom-right corner.</string>
-    <string name="title_custom_color_info_background" translatable="false">Info card background</string>
-    <string name="title_custom_color_info_background_desc" translatable="false">Background of info banner cards (e.g., the helpful explanatory blocks at the top of settings tabs).</string>
-    <string name="title_custom_color_thumb" translatable="false">Thumbnail background</string>
-    <string name="title_custom_color_thumb_desc" translatable="false">Placeholder background shown while images load.</string>
 
     <!-- Text -->
-    <string name="title_custom_color_text_primary" translatable="false">Body text</string>
-    <string name="title_custom_color_text_primary_desc" translatable="false">Most text colours that resolve via the theme attrs textColorPrimary, textColorSecondary, textColorTertiary in code paths.</string>
-    <string name="title_custom_color_top_bar_text" translatable="false">Top bar text</string>
-    <string name="title_custom_color_top_bar_text_desc" translatable="false">Title and subtitle text shown in the top action bar.</string>
-    <string name="title_custom_color_hint" translatable="false">Hint text</string>
-    <string name="title_custom_color_hint_desc" translatable="false">Hint text shown inside empty input fields. Affects textColorHint.</string>
-    <string name="title_custom_color_link" translatable="false">Link text</string>
-    <string name="title_custom_color_link_desc" translatable="false">Clickable hyperlink text in message bodies and elsewhere.</string>
-    <string name="title_custom_color_info_foreground" translatable="false">Info card text</string>
-    <string name="title_custom_color_info_foreground_desc" translatable="false">Text colour inside info banner cards.</string>
 
     <!-- Icons -->
-    <string name="title_custom_color_top_bar_icons" translatable="false">Top bar icons</string>
-    <string name="title_custom_color_top_bar_icons_desc" translatable="false">Icons in the top action bar (back arrow, search, menu, close X).</string>
-    <string name="title_custom_color_bottom_action_icons" translatable="false">Bottom action bar icons</string>
-    <string name="title_custom_color_bottom_action_icons_desc" translatable="false">Icons in the bottom action bar of the message view (up, down, trash, snooze, archive).</string>
-    <string name="title_custom_color_bottom_action_icons_disabled" translatable="false">Bottom action bar icons (disabled)</string>
-    <string name="title_custom_color_bottom_action_icons_disabled_desc" translatable="false">Bottom action bar icons when the action is unavailable for the current message.</string>
-    <string name="title_custom_color_fab_foreground" translatable="false">FAB foreground</string>
-    <string name="title_custom_color_fab_foreground_desc" translatable="false">Icon drawn inside the floating action button (e.g., the pencil for compose).</string>
 
     <!-- Message list accents -->
-    <string name="title_custom_color_read" translatable="false">Read message accent</string>
-    <string name="title_custom_color_read_desc" translatable="false">Subject text of read messages in the message list.</string>
-    <string name="title_custom_color_unread" translatable="false">Unread message accent</string>
-    <string name="title_custom_color_unread_desc" translatable="false">Subject text of unread messages in the message list (when no separate highlight colour is set).</string>
-    <string name="title_custom_color_sender" translatable="false">Sender accent</string>
-    <string name="title_custom_color_sender_desc" translatable="false">Sender column in the message list.</string>
 
     <!-- Decorations and accents -->
-    <string name="title_custom_color_accent" translatable="false">Accent</string>
-    <string name="title_custom_color_accent_desc" translatable="false">Switches when on, checkboxes, radio buttons, click ripples. Affects colorAccent.</string>
-    <string name="title_custom_color_toolbar_border" translatable="false">Toolbar border</string>
-    <string name="title_custom_color_toolbar_border_desc" translatable="false">Thin border line drawn under the top action bar separating it from content.</string>
-    <string name="title_custom_color_separator" translatable="false">Separator</string>
-    <string name="title_custom_color_separator_desc" translatable="false">Horizontal separator lines between groups in settings and lists.</string>
 
     <!-- Menu icons -->
-    <string name="title_custom_color_menu_connect" translatable="false">Synchronize, fetch, connect</string>
-    <string name="title_custom_color_menu_connect_desc" translatable="false">Icons of rows that synchronize, fetch, connect or run something.</string>
-    <string name="title_custom_color_menu_message" translatable="false">Message and marking</string>
-    <string name="title_custom_color_menu_message_desc" translatable="false">Icons of rows that write, mark, star, label or snooze a message.</string>
-    <string name="title_custom_color_menu_contact" translatable="false">Contact</string>
-    <string name="title_custom_color_menu_contact_desc" translatable="false">Icons of rows about a contact, a person or an identity.</string>
-    <string name="title_custom_color_menu_share" translatable="false">Copy, move, share</string>
-    <string name="title_custom_color_menu_share_desc" translatable="false">Icons of rows that copy, move, share, export or save.</string>
-    <string name="title_custom_color_menu_block" translatable="false">Hide, mute, block</string>
-    <string name="title_custom_color_menu_block_desc" translatable="false">Icons of rows that hide, mute, disable, stop or mark as spam.</string>
-    <string name="title_custom_color_menu_delete" translatable="false">Delete</string>
-    <string name="title_custom_color_menu_delete_desc" translatable="false">Frame, icon and label of rows and buttons that delete or reset.</string>
 
     <!-- Status indicators -->
-    <string name="title_custom_color_warning" translatable="false">Warning</string>
-    <string name="title_custom_color_warning_desc" translatable="false">Warning icons and text used to flag issues that need attention (e.g., authentication warnings).</string>
-    <string name="title_custom_color_encrypt" translatable="false">Encryption indicator</string>
-    <string name="title_custom_color_encrypt_desc" translatable="false">Lock/key icon shown when a message is encrypted.</string>
-    <string name="title_custom_color_verified" translatable="false">Verified indicator</string>
-    <string name="title_custom_color_verified_desc" translatable="false">Check mark shown when a message signature is verified.</string>
-    <string name="title_custom_color_accept" translatable="false">Accept indicator</string>
-    <string name="title_custom_color_accept_desc" translatable="false">Generic positive/accept status icons.</string>
 
     <!-- Highlights -->
-    <string name="title_custom_color_highlight" translatable="false">Selection highlight</string>
-    <string name="title_custom_color_highlight_desc" translatable="false">Selected message background tint (semi-transparent overlay). Default is partially transparent.</string>
-    <string name="title_custom_color_bookmark" translatable="false">Bookmark indicator</string>
-    <string name="title_custom_color_bookmark_desc" translatable="false">Bookmark/flag/star icon when a message is flagged.</string>
-    <string name="title_custom_color_badge" translatable="false">Badge</string>
-    <string name="title_custom_color_badge_desc" translatable="false">Notification dot or badge colour shown on icons.</string>
 
     <!-- Custom font section -->
-    <string name="title_custom_font_section" translatable="false">Custom font</string>
-    <string name="title_custom_font_remark" translatable="false">Pick a custom TTF/OTF font and weight per surface. Font picks cascade: a category with no font uses the Default font. Weight is independent per category — 0 = natural, 100..900 = forced. Maximum 20 MB per file.</string>
-    <string name="title_custom_font_pick" translatable="false">Pick font…</string>
-    <string name="title_custom_font_none" translatable="false">— none —</string>
-    <string name="title_custom_font_weight_label" translatable="false">Weight: %1$d</string>
-    <string name="title_custom_font_weight_natural" translatable="false">Weight: natural (font default)</string>
-    <string name="title_custom_font_weight_desc" translatable="false">0 = use the font\'s natural weight. 400 = normal, 700 = bold. Variable-weight fonts honour any value in 100–900; fixed-weight fonts will render at the closest available match. Bold from unread state adds +300 (capped at 900).</string>
-    <string name="title_custom_font_error" translatable="false">Could not load font: %1$s</string>
+    <string name="title_custom_font_section">Custom font</string>
+    <string name="title_custom_font_remark">Pick a custom TTF/OTF font and weight per surface. Font picks cascade: a category with no font uses the Default font. Weight is independent per category — 0 = natural, 100..900 = forced. Maximum 20 MB per file.</string>
+    <string name="title_custom_font_pick">Pick font…</string>
+    <string name="title_custom_font_none">— none —</string>
+    <string name="title_custom_font_weight_label">Weight: %1$d</string>
+    <string name="title_custom_font_weight_natural">Weight: natural (font default)</string>
+    <string name="title_custom_font_weight_desc">0 = use the font\'s natural weight. 400 = normal, 700 = bold. Variable-weight fonts honour any value in 100–900; fixed-weight fonts will render at the closest available match. Bold from unread state adds +300 (capped at 900).</string>
+    <string name="title_custom_font_error">Could not load font: %1$s</string>
 
     <!-- 白い熊: UI page export/import (Kōjiki-style) -->
-    <string name="title_ui_eim_row" translatable="false">Export / import</string>
-    <string name="title_ui_eim_title" translatable="false">Export / Import — 白い熊 FairEmail</string>
-    <string name="title_ui_eim_desc" translatable="false">Save or load every settable item — accounts, rules, templates, app settings, UI customization — as selectable categories.</string>
-    <string name="title_ui_eim_dir" translatable="false">Export directory (tap to choose)</string>
-    <string name="title_ui_eim_dir_unset" translatable="false">Not set — tap to choose a directory</string>
-    <string name="title_ui_eim_warn_nodir" translatable="false">No directory set yet — pick one to enable one-tap export.</string>
-    <string name="title_ui_eim_warn_none" translatable="false">No export in this directory yet.</string>
-    <string name="title_ui_eim_last" translatable="false">Last export: %1$s</string>
-    <string name="title_ui_eim_select_all" translatable="false">Select all</string>
-    <string name="title_ui_eim_cat_accounts" translatable="false">Accounts and identities</string>
-    <string name="title_ui_eim_cat_rules" translatable="false">Filter rules</string>
-    <string name="title_ui_eim_cat_contacts" translatable="false">Local contacts</string>
-    <string name="title_ui_eim_cat_messages" translatable="false">Local emails (bodies)</string>
-    <string name="title_ui_eim_cat_attachments" translatable="false">Email attachments</string>
-    <string name="title_ui_eim_cat_answers" translatable="false">Answer templates</string>
-    <string name="title_ui_eim_cat_searches" translatable="false">Saved searches</string>
-    <string name="title_ui_eim_cat_channels" translatable="false">Notification channels</string>
-    <string name="title_ui_eim_cat_settings" translatable="false">App settings</string>
-    <string name="title_ui_eim_cat_ui" translatable="false">UI customization (colours · fonts)</string>
-    <string name="title_ui_eim_export" translatable="false">Export</string>
-    <string name="title_ui_eim_import" translatable="false">Import</string>
-    <string name="title_ui_eim_none_selected" translatable="false">No categories selected.</string>
-    <string name="title_ui_eim_export_done_title" translatable="false">Export finished</string>
-    <string name="title_ui_eim_export_ok" translatable="false">Exported: %1$s</string>
-    <string name="title_ui_eim_export_fail" translatable="false">Export failed: %1$s</string>
-    <string name="title_ui_eim_import_done_title" translatable="false">Import finished</string>
-    <string name="title_ui_eim_import_done_body" translatable="false">Restored:\n\n%1$s\n\nRestart to apply everything.</string>
-    <string name="title_ui_eim_import_fail" translatable="false">Import failed: %1$s</string>
-    <string name="title_ui_eim_invalid" translatable="false">Not an unencrypted FairEmail export — for encrypted backups use the Backup tab.</string>
-    <string name="title_ui_eim_restart_now" translatable="false">Restart now</string>
-    <string name="title_ui_eim_restart_later" translatable="false">Later</string>
+    <string name="title_ui_eim_row">Export / import</string>
+    <string name="title_ui_eim_title">Export / Import — 白い熊 FairEmail</string>
+    <string name="title_ui_eim_desc">Save or load every settable item — accounts, rules, templates, app settings, UI customization — as selectable categories.</string>
+    <string name="title_ui_eim_dir">Export directory (tap to choose)</string>
+    <string name="title_ui_eim_dir_unset">Not set — tap to choose a directory</string>
+    <string name="title_ui_eim_warn_nodir">No directory set yet — pick one to enable one-tap export.</string>
+    <string name="title_ui_eim_warn_none">No export in this directory yet.</string>
+    <string name="title_ui_eim_last">Last export: %1$s</string>
+    <string name="title_ui_eim_select_all">Select all</string>
+    <string name="title_ui_eim_cat_accounts">Accounts and identities</string>
+    <string name="title_ui_eim_cat_rules">Filter rules</string>
+    <string name="title_ui_eim_cat_contacts">Local contacts</string>
+    <string name="title_ui_eim_cat_messages">Local emails (bodies)</string>
+    <string name="title_ui_eim_cat_attachments">Email attachments</string>
+    <string name="title_ui_eim_cat_answers">Answer templates</string>
+    <string name="title_ui_eim_cat_searches">Saved searches</string>
+    <string name="title_ui_eim_cat_channels">Notification channels</string>
+    <string name="title_ui_eim_cat_settings">App settings</string>
+    <string name="title_ui_eim_cat_ui">UI customization (colours · fonts)</string>
+    <string name="title_ui_eim_export">Export</string>
+    <string name="title_ui_eim_import">Import</string>
+    <string name="title_ui_eim_none_selected">No categories selected.</string>
+    <string name="title_ui_eim_export_done_title">Export finished</string>
+    <string name="title_ui_eim_export_ok">Exported: %1$s</string>
+    <string name="title_ui_eim_export_fail">Export failed: %1$s</string>
+    <string name="title_ui_eim_import_done_title">Import finished</string>
+    <string name="title_ui_eim_import_done_body">Restored:\n\n%1$s\n\nRestart to apply everything.</string>
+    <string name="title_ui_eim_import_fail">Import failed: %1$s</string>
+    <string name="title_ui_eim_invalid">Not an unencrypted FairEmail export — for encrypted backups use the Backup tab.</string>
+    <string name="title_ui_eim_restart_now">Restart now</string>
+    <string name="title_ui_eim_restart_later">Later</string>
 
     <!-- 白い熊: automation export (the sister-app state-export contract) -->
-    <string name="title_ui_automation_switch" translatable="false">Automation export</string>
-    <string name="title_ui_automation_switch_desc" translatable="false">Let sister-app tasks run this export headlessly, and let 応用管理 back this app up together with its data, so 保存復元 can save this app in the same run as every other one. On by default; turn it off to close this app off entirely.</string>
-    <string name="title_ui_automation_require_token" translatable="false">Use authorization token?</string>
-    <string name="title_ui_automation_require_token_desc" translatable="false">Off: any sister app may drive the automation. On: a caller must also present the token below. Either way the data door checks the calling app name, its uid and its signing certificate.</string>
-    <string name="title_ui_automation_token" translatable="false">Automation token</string>
-    <string name="title_ui_automation_copied" translatable="false">Automation token copied to the clipboard</string>
-    <string name="title_ui_automation_regenerate" translatable="false">Regenerate</string>
-    <string name="title_ui_automation_regenerate_warn" translatable="false">A new token is generated and copied to the clipboard. Every task that already holds the old one stops working until you paste the new one into it.</string>
-    <string name="title_ui_automation_allfiles_title" translatable="false">All files access</string>
-    <string name="title_ui_automation_allfiles_body" translatable="false">Without All files access the headless export can only write to the export directory above, and the directory a sister-app task asks for is ignored. The data door does not need it - it writes into the file 応用管理 opens. Open the system setting now?</string>
-    <string name="title_ui_automation_contains_credentials" translatable="false">Accounts and identities (includes passwords and OAuth tokens, unencrypted)</string>
-    <string name="title_ui_automation_data_export" translatable="false">Writing a backup for 応用管理</string>
-    <string name="title_ui_automation_data_import" translatable="false">Restoring a backup from 応用管理</string>
+    <string name="title_ui_automation_switch">Automation export</string>
+    <string name="title_ui_automation_switch_desc">Let sister-app tasks run this export headlessly, and let 応用管理 back this app up together with its data, so 保存復元 can save this app in the same run as every other one. On by default; turn it off to close this app off entirely.</string>
+    <string name="title_ui_automation_require_token">Use authorization token?</string>
+    <string name="title_ui_automation_require_token_desc">Off: any sister app may drive the automation. On: a caller must also present the token below. Either way the data door checks the calling app name, its uid and its signing certificate.</string>
+    <string name="title_ui_automation_token">Automation token</string>
+    <string name="title_ui_automation_copied">Automation token copied to the clipboard</string>
+    <string name="title_ui_automation_regenerate">Regenerate</string>
+    <string name="title_ui_automation_regenerate_warn">A new token is generated and copied to the clipboard. Every task that already holds the old one stops working until you paste the new one into it.</string>
+    <string name="title_ui_automation_allfiles_title">All files access</string>
+    <string name="title_ui_automation_allfiles_body">Without All files access the headless export can only write to the export directory above, and the directory a sister-app task asks for is ignored. The data door does not need it - it writes into the file 応用管理 opens. Open the system setting now?</string>
+    <string name="title_ui_automation_contains_credentials">Accounts and identities (includes passwords and OAuth tokens, unencrypted)</string>
+    <string name="title_ui_automation_data_export">Writing a backup for 応用管理</string>
+    <string name="title_ui_automation_data_import">Restoring a backup from 応用管理</string>
 
     <!-- Section headers -->
-    <string name="title_custom_font_section_default" translatable="false">Default</string>
-    <string name="title_custom_font_section_list" translatable="false">Message list</string>
-    <string name="title_custom_font_section_view" translatable="false">Message view (when reading)</string>
-    <string name="title_custom_font_section_chrome" translatable="false">App chrome</string>
+    <string name="title_custom_font_section_default">Default</string>
+    <string name="title_custom_font_section_list">Message list</string>
+    <string name="title_custom_font_section_view">Message view (when reading)</string>
+    <string name="title_custom_font_section_chrome">App chrome</string>
 
     <!-- Per-role labels and descriptions -->
-    <string name="title_custom_font_default" translatable="false">Default font</string>
-    <string name="title_custom_font_default_desc" translatable="false">Fallback used by any category below that has no font of its own. The weight slider here applies only to text rendered explicitly under the Default role (no widgets currently route through it; reserved for future categories).</string>
+    <string name="title_custom_font_default">Default font</string>
+    <string name="title_custom_font_default_desc">Fallback used by any category below that has no font of its own. The weight slider here applies only to text rendered explicitly under the Default role (no widgets currently route through it; reserved for future categories).</string>
 
-    <string name="title_custom_font_list_sender" translatable="false">Message list — sender</string>
-    <string name="title_custom_font_list_sender_desc" translatable="false">Sender (From) column in the message list rows.</string>
-    <string name="title_custom_font_list_subject" translatable="false">Message list — subject</string>
-    <string name="title_custom_font_list_subject_desc" translatable="false">Subject line in the message list rows.</string>
-    <string name="title_custom_font_list_preview" translatable="false">Message list — preview</string>
-    <string name="title_custom_font_list_preview_desc" translatable="false">Snippet / preview line in the message list rows (when enabled in Behavior settings).</string>
+    <string name="title_custom_font_list_sender">Message list — sender</string>
+    <string name="title_custom_font_list_sender_desc">Sender (From) column in the message list rows.</string>
+    <string name="title_custom_font_list_subject">Message list — subject</string>
+    <string name="title_custom_font_list_subject_desc">Subject line in the message list rows.</string>
+    <string name="title_custom_font_list_preview">Message list — preview</string>
+    <string name="title_custom_font_list_preview_desc">Snippet / preview line in the message list rows (when enabled in Behavior settings).</string>
 
-    <string name="title_custom_font_view_body" translatable="false">Message view — body</string>
-    <string name="title_custom_font_view_body_desc" translatable="false">Body text of an opened email message.</string>
-    <string name="title_custom_font_view_subject" translatable="false">Message view — subject</string>
-    <string name="title_custom_font_view_subject_desc" translatable="false">Subject line shown in the header of an opened email message.</string>
-    <string name="title_custom_font_view_sender" translatable="false">Message view — sender</string>
-    <string name="title_custom_font_view_sender_desc" translatable="false">Sender (From) line shown in the header of an opened email message.</string>
+    <string name="title_custom_font_view_body">Message view — body</string>
+    <string name="title_custom_font_view_body_desc">Body text of an opened email message.</string>
+    <string name="title_custom_font_view_subject">Message view — subject</string>
+    <string name="title_custom_font_view_subject_desc">Subject line shown in the header of an opened email message.</string>
+    <string name="title_custom_font_view_sender">Message view — sender</string>
+    <string name="title_custom_font_view_sender_desc">Sender (From) line shown in the header of an opened email message.</string>
 
-    <string name="title_custom_font_top_bar" translatable="false">Top bar / toolbar title</string>
-    <string name="title_custom_font_top_bar_desc" translatable="false">Title text shown in the top action bar across all screens (folder name, account name, etc.).</string>
+    <string name="title_custom_font_top_bar">Top bar / toolbar title</string>
+    <string name="title_custom_font_top_bar_desc">Title text shown in the top action bar across all screens (folder name, account name, etc.).</string>
     <string name="title_advanced_highlight_subject">Highlight subject</string>
     <string name="title_advanced_font_size_subject">Text size subject</string>
     <string name="title_advanced_subject_ellipsize">If needed, shorten the subject</string>
