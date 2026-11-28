@@ -73,8 +73,9 @@ public class FragmentOptionsUi extends FragmentBase {
     private float density;
 
     // Custom colour picker state
-    private LinearLayout colorsSection;
-    private final java.util.List<ViewButtonColor> customColorButtons = new ArrayList<>();
+    private int colorNote;
+    private int colorWarn;
+    private SkPage page;
 
     // Custom font picker state
     private String pendingFontRole = null;
@@ -92,7 +93,6 @@ public class FragmentOptionsUi extends FragmentBase {
     // Export/import state. The format, the category table, and the headless export and
     // import cores all live in StateExport — this page and StateExportReceiver are two
     // thin callers of the same code.
-    private static final int WARN_COLOR = 0xFFFF5252;
 
     private static final int REQUEST_EXIM_DIR = 1;
     private static final int REQUEST_EXIM_EXPORT = 2;
@@ -127,6 +127,8 @@ public class FragmentOptionsUi extends FragmentBase {
         density = context.getResources().getDisplayMetrics().density;
         colorAccent = Helper.resolveColor(context, androidx.appcompat.R.attr.colorAccent);
         colorText = Helper.resolveColor(context, android.R.attr.textColorPrimary);
+        colorNote = SkPage.color(context, R.color.customColorNote);
+        colorWarn = SkPage.color(context, R.color.customColorWarning);
 
         buildPage();
 
@@ -141,14 +143,6 @@ public class FragmentOptionsUi extends FragmentBase {
         if (context == null)
             return;
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-
-        // Custom theme colour pickers — visible only when theme=custom
-        boolean isCustomTheme = "custom".equals(prefs.getString("theme", null));
-        if (colorsSection != null)
-            colorsSection.setVisibility(isCustomTheme ? View.VISIBLE : View.GONE);
-        for (int i = 0; i < customColorButtons.size() && i < CustomThemeColors.ENTRIES.length; i++)
-            customColorButtons.get(i).setColor(
-                    CustomThemeColors.getEffectiveColor(context, CustomThemeColors.ENTRIES[i]));
 
         refreshEximStatus();
     }
@@ -220,7 +214,7 @@ public class FragmentOptionsUi extends FragmentBase {
         block.setOrientation(LinearLayout.VERTICAL);
         block.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        block.setPadding(dp(54), dp(10), 0, dp(2));
+        block.setPadding(0, dp(10), 0, dp(2));
 
         LinearLayout inner = new LinearLayout(context);
         inner.setOrientation(LinearLayout.VERTICAL);
@@ -254,7 +248,7 @@ public class FragmentOptionsUi extends FragmentBase {
         TextView remark = new TextView(context);
         remark.setText(textRes);
         remark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        remark.setTypeface(remark.getTypeface(), Typeface.ITALIC);
+        remark.setTextColor(colorNote);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = dp(54);
@@ -267,8 +261,6 @@ public class FragmentOptionsUi extends FragmentBase {
     private LinearLayout.LayoutParams rowParams(int width, int topDp) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 width, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = dp(72);
-        lp.rightMargin = dp(16);
         lp.topMargin = dp(topDp);
         return lp;
     }
@@ -276,82 +268,164 @@ public class FragmentOptionsUi extends FragmentBase {
     // --- page assembly ---
 
     private void buildPage() {
-        Context context = getContext();
+        final Context context = getContext();
         if (context == null)
             return;
 
         containerUi.removeAllViews();
-        customColorButtons.clear();
+        final boolean custom = CustomThemeColors.isCustomTheme(context);
 
-        // --- Export / import (first section, Kōjiki-style) ---
-        addSectionHeader(containerUi, R.string.title_ui_eim_row, true);
+        // The link to the settings of the app: the first, thick pill
+        LinearLayout top = new LinearLayout(context);
+        top.setOrientation(LinearLayout.VERTICAL);
+        top.setPadding(dp(16), dp(10), dp(16), dp(2));
+        SkPage.pill(top, getString(R.string.sk_page_app_settings),
+                getString(R.string.sk_page_app_settings_desc), true, true, false,
+                R.drawable.twotone_settings_24, R.color.customColorMenuView,
+                v -> openAppSettings());
+        containerUi.addView(top);
 
-        // A row that opens something must not read as a heading or a note: the
-        // label is an outlined pill as wide as itself, thick and bold as the main
-        // action of its section, with a chevron because it opens a panel. The
-        // status line sits beneath it and is not part of the touch target.
-        LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.VERTICAL);
-        row.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        row.setPadding(dp(56), dp(3), dp(16), dp(6));
+        page = new SkPage(context, containerUi, (ScrollView) view.findViewById(R.id.scroll));
 
-        TextView rowTitle = new TextView(context);
-        rowTitle.setText(context.getString(R.string.title_ui_eim_row) + "  \u203A");
-        rowTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        rowTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        rowTitle.setTextColor(colorAccent);
-        rowTitle.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        rowTitle.setPadding(dp(16), dp(9), dp(16), dp(9));
-        GradientDrawable eimPill = new GradientDrawable();
-        eimPill.setColor(0x00000000);
-        eimPill.setCornerRadius(100 * density);
-        eimPill.setStroke(dp(3), colorAccent);
-        GradientDrawable eimMask = new GradientDrawable();
-        eimMask.setColor(0xFFFFFFFF);
-        eimMask.setCornerRadius(100 * density);
-        rowTitle.setBackground(new RippleDrawable(
-                ColorStateList.valueOf((colorAccent & 0x00FFFFFF) | 0x4D000000), eimPill, eimMask));
-        rowTitle.setClickable(true);
-        row.addView(rowTitle);
+        page.add("language", getString(R.string.sk_lang_title),
+                R.drawable.twotone_language_24, R.color.customColorSectionWords,
+                body -> SkPage.pill(body,
+                        getString(R.string.sk_lang_row, SkLanguage.currentLabel(context)), null,
+                        true, true, false,
+                        R.drawable.twotone_language_24, R.color.customColorMenuView,
+                        v -> SkLanguage.showPicker(v.getContext())));
 
-        tvEximStatus = new TextView(context);
-        tvEximStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+        page.add("exim", getString(R.string.title_ui_eim_row),
+                R.drawable.twotone_save_alt_24, R.color.customColorSectionReach,
+                body -> {
+                    SkPage.pill(body, getString(R.string.title_ui_eim_row), null,
+                            true, true, false,
+                            R.drawable.twotone_save_alt_24, R.color.customColorMenuShare,
+                            v -> openEximDialog());
+                    tvEximStatus = SkPage.note(context, "");
+                    body.addView(tvEximStatus);
+                    // The automation controls belong to the Export/Import section itself:
+                    // this is a backup feature, so it sits where backup lives
+                    LinearLayout automation = new LinearLayout(context);
+                    automation.setOrientation(LinearLayout.VERTICAL);
+                    addAutomationRows(automation);
+                    body.addView(automation);
+                    dress(body);
+                    refreshEximStatus();
+                });
+
+        for (final CustomThemeColors.Section section : CustomThemeColors.SECTIONS) {
+            if ("page".equals(section.key))
+                page.add("fonts", getString(R.string.title_custom_font_section),
+                        R.drawable.twotone_format_size_24, R.color.customColorSectionWords,
+                        body -> {
+                            body.addView(SkPage.note(context, getString(R.string.title_custom_font_remark)));
+                            populateCustomFontPicker(body);
+                            dress(body);
+                        });
+            page.add(section.key, getString(section.labelRes), section.iconRes, section.colorRes,
+                    body -> {
+                        if (!custom)
+                            body.addView(SkPage.note(context, getString(R.string.sk_page_colors_need_theme)));
+                        for (CustomThemeColors.Entry entry : CustomThemeColors.ENTRIES)
+                            if (entry.section.equals(section.key))
+                                SkPage.swatch(body, entry);
+                    });
+        }
+
+        page.add("maintenance", getString(R.string.sk_page_sec_maintenance),
+                R.drawable.twotone_restart_alt_24, R.color.customColorSectionWarning,
+                body -> {
+                    SkPage.pill(body, getString(R.string.sk_page_reset_order),
+                            getString(R.string.sk_page_reset_order_desc), false, false, false,
+                            R.drawable.twotone_reorder_24, R.color.customColorMenuConnect,
+                            v -> page.resetOrder());
+                    SkPage.pill(body, getString(R.string.sk_page_reset_colors),
+                            getString(R.string.sk_page_reset_colors_desc), false, false, true,
+                            R.drawable.twotone_restart_alt_24, R.color.customColorMenuDelete,
+                            v -> confirmResetColors());
+                });
+
+        page.build();
+    }
+
+    // The settings of the app are the tabs this page is one of: show the first
+    private void openAppSettings() {
+        try {
+            androidx.fragment.app.Fragment parent = getParentFragment();
+            View root = (parent == null ? null : parent.getView());
+            if (root == null && getActivity() != null)
+                root = getActivity().findViewById(android.R.id.content);
+            androidx.viewpager.widget.ViewPager pager =
+                    (root == null ? null : (androidx.viewpager.widget.ViewPager) root.findViewById(R.id.pager));
+            if (pager != null)
+                pager.setCurrentItem(0);
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
+    }
+
+    private void confirmResetColors() {
+        final Context context = getContext();
+        if (context == null)
+            return;
+        Pills.destructive(new AlertDialog.Builder(context)
+                .setIcon(R.drawable.twotone_warning_24)
+                .setTitle(R.string.sk_page_reset_colors)
+                .setMessage(R.string.sk_page_reset_colors_confirm)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    // One restart for the lot, not one per colour
+                    eximportApplying = true;
+                    try {
+                        CustomThemeColors.resetAll(context);
+                    } finally {
+                        eximportApplying = false;
+                    }
+                    if (getActivity() != null)
+                        getActivity().recreate();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
+    }
+
+    // Buttons, switches and marks made in code do not pass the view inflater
+    private void dress(View root) {
+        if (root instanceof Button && !(root instanceof CompoundButton))
+            Pills.apply((Button) root);
+        else if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++)
+                dress(group.getChildAt(i));
+        }
+    }
+
+    // One explained item of a section, with the dim gold rule down its left
+    private LinearLayout ruledItem(LinearLayout parent) {
+        LinearLayout item = new LinearLayout(parent.getContext());
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setPadding(0, dp(2), 0, dp(2));
+        SkPage.ruled(item);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vlp.topMargin = dp(4);
-        vlp.leftMargin = dp(16);
-        tvEximStatus.setLayoutParams(vlp);
-        row.addView(tvEximStatus);
+        lp.topMargin = dp(8);
+        parent.addView(item, lp);
+        return item;
+    }
 
-        rowTitle.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openEximDialog();
-            }
-        });
-        containerUi.addView(row);
+    private SwitchCompat sw(Context context) {
+        SwitchCompat sw = new SwitchCompat(context);
+        if (CustomThemeColors.isCustomTheme(context))
+            SkWidgets.styleSwitch(sw);
+        SkWidgets.labelIcon(sw, R.drawable.twotone_smart_toy_24,
+                SkPage.color(context, R.color.customColorMenuShare), 18);
+        return sw;
+    }
 
-        // The automation controls belong to the Export/Import section itself — this is a
-        // backup feature, so it sits where backup lives, the same in every sister app.
-        addAutomationRows(containerUi);
-
-        // --- Custom theme colours (hidden unless theme=custom) ---
-        colorsSection = new LinearLayout(context);
-        colorsSection.setOrientation(LinearLayout.VERTICAL);
-        colorsSection.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        containerUi.addView(colorsSection);
-
-        addSectionHeader(colorsSection, R.string.title_custom_colors_section, false);
-        addRemark(colorsSection, R.string.title_custom_colors_remark);
-        populateCustomColorPicker(colorsSection);
-
-        // --- Custom font ---
-        addSectionHeader(containerUi, R.string.title_custom_font_section, false);
-        addRemark(containerUi, R.string.title_custom_font_remark);
-        populateCustomFontPicker(containerUi);
+    private CheckBox check(Context context) {
+        CheckBox box = new CheckBox(context);
+        if (CustomThemeColors.isCustomTheme(context))
+            SkWidgets.styleMark(box, false);
+        return box;
     }
 
     /**
@@ -374,21 +448,21 @@ public class FragmentOptionsUi extends FragmentBase {
     private void addAutomationRows(LinearLayout parent) {
         final Context context = parent.getContext();
 
-        final SwitchCompat swAutomation = new SwitchCompat(context);
+        final SwitchCompat swAutomation = sw(context);
         swAutomation.setText(R.string.title_ui_automation_switch);
         swAutomation.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         swAutomation.setTextColor(colorText);
         swAutomation.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 12));
         swAutomation.setChecked(AutomationAuth.enabled(context));
-        parent.addView(swAutomation);
+        final LinearLayout itemSwitch = ruledItem(parent);
+        itemSwitch.addView(swAutomation);
 
         TextView swDesc = new TextView(context);
         swDesc.setText(R.string.title_ui_automation_switch_desc);
         swDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        swDesc.setTypeface(swDesc.getTypeface(), Typeface.ITALIC);
-        swDesc.setAlpha(0.85f);
+        swDesc.setTextColor(colorNote);
         swDesc.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 2));
-        parent.addView(swDesc);
+        itemSwitch.addView(swDesc);
 
         swAutomation.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -401,21 +475,21 @@ public class FragmentOptionsUi extends FragmentBase {
             }
         });
 
-        final SwitchCompat swRequireToken = new SwitchCompat(context);
+        final SwitchCompat swRequireToken = sw(context);
         swRequireToken.setText(R.string.title_ui_automation_require_token);
         swRequireToken.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         swRequireToken.setTextColor(colorText);
         swRequireToken.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 12));
         swRequireToken.setChecked(AutomationAuth.requireToken(context));
-        parent.addView(swRequireToken);
+        final LinearLayout itemToken = ruledItem(parent);
+        itemToken.addView(swRequireToken);
 
         TextView tokenDesc = new TextView(context);
         tokenDesc.setText(R.string.title_ui_automation_require_token_desc);
         tokenDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        tokenDesc.setTypeface(tokenDesc.getTypeface(), Typeface.ITALIC);
-        tokenDesc.setAlpha(0.85f);
+        tokenDesc.setTextColor(colorNote);
         tokenDesc.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 2));
-        parent.addView(tokenDesc);
+        itemToken.addView(tokenDesc);
 
         swRequireToken.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -446,6 +520,8 @@ public class FragmentOptionsUi extends FragmentBase {
         tokenCaption.setText(R.string.title_ui_automation_token);
         tokenCaption.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         tokenCaption.setTextColor(colorText);
+        SkWidgets.labelIcon(tokenCaption, R.drawable.twotone_vpn_key_24,
+                SkPage.color(context, R.color.customColorMenuBlock), 18);
         tokenText.addView(tokenCaption);
 
         tvAutomationToken = new TextView(context);
@@ -468,12 +544,6 @@ public class FragmentOptionsUi extends FragmentBase {
         btnRegenerate.setAllCaps(false);
         btnRegenerate.setTextColor(colorAccent);
         btnRegenerate.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(0xFF000000);
-        pill.setCornerRadius(50 * density);
-        pill.setStroke(dp(1.5f), colorAccent);
-        btnRegenerate.setBackground(new RippleDrawable(
-                ColorStateList.valueOf((colorAccent & 0x00FFFFFF) | 0x33000000), pill, null));
         btnRegenerate.setPadding(dp(16), dp(4), dp(16), dp(4));
         btnRegenerate.setMinWidth(0);
         btnRegenerate.setMinimumWidth(0);
@@ -486,9 +556,10 @@ public class FragmentOptionsUi extends FragmentBase {
         tokenRow.addView(btnRegenerate);
 
         // Hidden until the token is actually being asked for - see the method comment.
-        vAutomationToken = tokenRow;
-        tokenRow.setVisibility(AutomationAuth.requireToken(context) ? View.VISIBLE : View.GONE);
-        parent.addView(tokenRow);
+        LinearLayout itemRow = ruledItem(parent);
+        itemRow.addView(tokenRow);
+        vAutomationToken = itemRow;
+        itemRow.setVisibility(AutomationAuth.requireToken(context) ? View.VISIBLE : View.GONE);
     }
 
     private void copyAutomationToken() {
@@ -565,94 +636,6 @@ public class FragmentOptionsUi extends FragmentBase {
     }
 
     /**
-     * Populate the custom-colour picker by iterating {@link CustomThemeColors#ENTRIES}.
-     * Adjacent entries with the same section render under one kxkb-style sub-heading.
-     * Each entry renders as a swatch button plus an italic description.
-     */
-    private void populateCustomColorPicker(LinearLayout parent) {
-        Context context = parent.getContext();
-
-        String currentSection = null;
-        for (CustomThemeColors.Entry entry : CustomThemeColors.ENTRIES) {
-            if (!entry.section.equals(currentSection)) {
-                currentSection = entry.section;
-                addSubHeader(parent, entry.sectionLabelRes);
-            }
-
-            // Swatch — uses the small-button style via the 3-arg constructor with defStyleAttr
-            ViewButtonColor button = new ViewButtonColor(context, null, android.R.attr.buttonStyleSmall);
-            button.setText(entry.labelRes);
-            button.setPadding(dp(6), button.getPaddingTop(), dp(6), button.getPaddingBottom());
-            button.setLayoutParams(rowParams(ViewGroup.LayoutParams.WRAP_CONTENT, 6));
-            parent.addView(button);
-            wireCustomColorButton(button, entry);
-            customColorButtons.add(button);
-
-            if (entry.descriptionRes != 0) {
-                TextView desc = new TextView(context);
-                desc.setText(entry.descriptionRes);
-                desc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                desc.setTypeface(desc.getTypeface(), Typeface.ITALIC);
-                desc.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 4));
-                parent.addView(desc);
-            }
-        }
-    }
-
-    /**
-     * Wire one ViewButtonColor to its colour picker dialog.
-     * Tap opens the picker; long-press resets the colour to default.
-     */
-    private void wireCustomColorButton(final ViewButtonColor button, final CustomThemeColors.Entry entry) {
-        final Context context = getContext();
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-
-        button.setColor(CustomThemeColors.getEffectiveColor(context, entry));
-
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int initialColor = CustomThemeColors.getEffectiveColor(context, entry);
-                int editTextColor = Helper.resolveColor(context, android.R.attr.editTextColor);
-                ColorPickerDialogBuilder
-                        .with(context)
-                        .setTitle(entry.labelRes)
-                        .initialColor(initialColor)
-                        .showColorEdit(true)
-                        .setColorEditTextColor(editTextColor)
-                        .wheelType(ColorPickerView.WHEEL_TYPE.FLOWER)
-                        .density(6)
-                        .lightnessSliderOnly()
-                        .setPositiveButton(android.R.string.ok, new ColorPickerClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int selectedColor, Integer[] allColors) {
-                                prefs.edit().putInt(entry.prefKey, selectedColor).apply();
-                                button.setColor(selectedColor);
-                            }
-                        })
-                        .setNegativeButton(R.string.title_reset, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                prefs.edit().remove(entry.prefKey).apply();
-                                button.setColor(ContextCompat.getColor(context, entry.colorRes));
-                            }
-                        })
-                        .build()
-                        .show();
-            }
-        });
-
-        button.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                prefs.edit().remove(entry.prefKey).apply();
-                button.setColor(ContextCompat.getColor(context, entry.colorRes));
-                return true;
-            }
-        });
-    }
-
-    /**
      * Build the custom-font picker rows from {@link CustomFont#ENTRIES}: kxkb-style
      * sub-heading per section, then per role a label, [Pick | name | Reset] row,
      * weight label + slider, and an italic description.
@@ -673,6 +656,8 @@ public class FragmentOptionsUi extends FragmentBase {
             label.setText(entry.labelRes);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             label.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 12));
+            SkWidgets.labelIcon(label, R.drawable.twotone_format_size_24,
+                    SkPage.color(context, R.color.customColorMenuView), 18);
             parent.addView(label);
 
             // Pick button + Name TextView + Reset button row
@@ -730,7 +715,7 @@ public class FragmentOptionsUi extends FragmentBase {
                 TextView desc = new TextView(context);
                 desc.setText(entry.descriptionRes);
                 desc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                desc.setTypeface(desc.getTypeface(), Typeface.ITALIC);
+                desc.setTextColor(colorNote);
                 desc.setLayoutParams(rowParams(ViewGroup.LayoutParams.MATCH_PARENT, 4));
                 parent.addView(desc);
             }
@@ -885,13 +870,12 @@ public class FragmentOptionsUi extends FragmentBase {
 
         if (tvEximStatus != null) {
             tvEximStatus.setText(msg);
-            tvEximStatus.setTextColor(warn ? WARN_COLOR : colorText);
-            tvEximStatus.setAlpha(warn ? 1f : 0.7f);
+            tvEximStatus.setTextColor(warn ? colorWarn : colorNote);
         }
 
         if (dlgStatus != null) {
             dlgStatus.setText(msg);
-            dlgStatus.setTextColor(warn ? WARN_COLOR : colorText);
+            dlgStatus.setTextColor(warn ? colorWarn : colorText);
             dlgStatus.setAlpha(warn ? 1f : 0.8f);
         }
 
@@ -900,7 +884,7 @@ public class FragmentOptionsUi extends FragmentBase {
             if (name == null && dirUri() != null)
                 name = dirUri().getLastPathSegment();
             dlgDirValue.setText(name != null ? name : getString(R.string.title_ui_eim_dir_unset));
-            dlgDirValue.setTextColor(name != null ? colorText : WARN_COLOR);
+            dlgDirValue.setTextColor(name != null ? colorText : colorWarn);
         }
     }
 
@@ -926,7 +910,6 @@ public class FragmentOptionsUi extends FragmentBase {
         TextView desc = new TextView(context);
         desc.setText(R.string.title_ui_eim_desc);
         desc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        desc.setAlpha(0.85f);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dlp.topMargin = dp(6);
@@ -992,7 +975,7 @@ public class FragmentOptionsUi extends FragmentBase {
 
         // Select all + one checkbox per category, ticked except the opt-in heavy ones
         eximChecks.clear();
-        CheckBox selectAll = new CheckBox(context);
+        CheckBox selectAll = check(context);
         selectAll.setText(R.string.title_ui_eim_select_all);
         selectAll.setTypeface(Typeface.DEFAULT_BOLD);
         // Unticked to start with: the local mail store is opt-in, so not everything is
@@ -1005,7 +988,7 @@ public class FragmentOptionsUi extends FragmentBase {
         root.addView(selectAll);
 
         for (int i = 0; i < StateExport.CAT_IDS.length; i++) {
-            CheckBox cb = new CheckBox(context);
+            CheckBox cb = check(context);
             cb.setText(StateExport.CAT_LABELS[i]);
             cb.setChecked(!StateExport.isDefaultOff(StateExport.CAT_IDS[i]));
             root.addView(cb);
@@ -1067,36 +1050,8 @@ public class FragmentOptionsUi extends FragmentBase {
      * Call after show() — the buttons only exist then.
      */
     private void styleEximDialog(AlertDialog dialog) {
-        if (dialog.getWindow() != null) {
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xFF000000);
-            bg.setCornerRadius(8 * density);
-            bg.setStroke(dp(2), colorAccent);
-            dialog.getWindow().setBackgroundDrawable(new InsetDrawable(bg, dp(16)));
-        }
-
-        int[] which = {
-                AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL
-        };
-        for (int w : which) {
-            Button b = dialog.getButton(w);
-            if (b == null || b.getVisibility() != View.VISIBLE)
-                continue;
-            GradientDrawable pill = new GradientDrawable();
-            pill.setColor(0xFF000000);
-            pill.setCornerRadius(50 * density);
-            pill.setStroke(dp(1.5f), colorAccent);
-            RippleDrawable ripple = new RippleDrawable(
-                    ColorStateList.valueOf((colorAccent & 0x00FFFFFF) | 0x33000000), pill, null);
-            b.setBackground(ripple);
-            b.setTextColor(colorAccent);
-            b.setPadding(dp(20), dp(6), dp(20), dp(6));
-            ViewGroup.LayoutParams lp = b.getLayoutParams();
-            if (lp instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) lp).setMarginStart(dp(8));
-                b.setLayoutParams(lp);
-            }
-        }
+        // Nothing to do any more: the theme draws the panel from the dialog
+        // roles and the view inflater turns every button into a pill
     }
 
     private ArrayList<String> selectedCats() {
