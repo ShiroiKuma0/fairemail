@@ -164,9 +164,30 @@ public class ApplicationEx extends Application
                 .build();
     }
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener skRoleListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+                    if (key == null || "theme".equals(key) || CustomThemeColors.isCustomColorPref(key)) {
+                        CustomThemeColors.changed();
+                        SkPalette.apply(ApplicationEx.this);
+                    }
+                }
+            };
+
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // shiroikuma fork: count every change of a colour role or of the theme,
+        // and keep the application resources on the current colours
+        try {
+            PreferenceManager.getDefaultSharedPreferences(this)
+                    .registerOnSharedPreferenceChangeListener(skRoleListener);
+            SkPalette.apply(this);
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
 
         long start = new Date().getTime();
         Log.i("App create" +

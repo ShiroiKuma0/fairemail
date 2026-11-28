@@ -470,7 +470,7 @@ class MenuPills {
         if (isDestructive(id))
             return warning(context);
         int role = ROLES.get(id);
-        return (role == 0 ? accent(context) : color(context, role));
+        return color(context, role == 0 ? R.color.customColorMenuView : role);
     }
 
     // The same for a row outside a popup menu (the navigation menu), or null
@@ -506,7 +506,7 @@ class MenuPills {
     // The colour of a switch that is off: an opaque darker accent, 55 % of the
     // way from the background to the accent, never a faded one.
     static int switchOff(Context context) {
-        return ColorUtils.blendARGB(color(context, R.color.customColorBackground), accent(context), 0.55f);
+        return color(context, R.color.customColorSwitchOffTrack);
     }
 
     // The vertical offset at which a menu has to be shown to get its full
@@ -578,12 +578,11 @@ class MenuPills {
     // The line between two groups of a menu: an opaque darker accent, bright
     // enough to be seen on the background, quieter than a pill frame
     static int divider(Context context) {
-        return ColorUtils.blendARGB(color(context, R.color.customColorBackground), accent(context), 0.7f);
+        return color(context, R.color.customColorMenuDivider);
     }
 
-    private static int color(Context context, int res) {
-        Integer override = CustomThemeColors.getOverrideForColorRes(context, res);
-        return (override == null ? ContextCompat.getColor(context, res) : override);
+    static int color(Context context, int res) {
+        return CustomThemeColors.color(context, res);
     }
 
     // Gives the items of a menu their table icon, in the colour of their row,

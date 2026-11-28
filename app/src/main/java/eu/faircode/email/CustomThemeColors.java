@@ -25,203 +25,146 @@ import android.util.TypedValue;
 
 import androidx.annotation.AttrRes;
 import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Registry of the Custom theme's user-overridable colour roles.
+ * The colour roles of the Custom theme.
  *
- * <p>Iteration 1.1 surface: the entry list (used to drive the picker UI) and a
- * helper to compute the effective colour for a swatch (user pref if set, else
- * XML default).</p>
+ * <p>The table itself is generated: {@link SkRoleTable}, written by
+ * tools/shiroikuma/gen_roles.py together with one colour resource per role and
+ * the labels in English and Japanese. A role is a preference
+ * {@code custom_color_<key>}; while it is not set it follows its parent role,
+ * or shows its own default.</p>
  *
- * <p>Iteration 1.2 surface: override-resolution helpers consulted by
- * {@link Helper#resolveColor(Context, int, int)} and
- * {@link ActivityBase#onSharedPreferenceChanged(SharedPreferences, String)}.
- * Together these make picking a colour for a code-resolved theme attr (colorRead,
- * colorUnread, colorSenderAccent, colorDrawerBackground, colorCardBackground,
- * colorFabForeground) actually take effect on next activity creation.</p>
- *
- * <p>Iteration 1.3 will add a Resources wrapper at Activity level only, to also
- * catch the XML-resolved paths (windowBackground drawable, ?attr/colorPrimary
- * in toolbar layouts, layout textColor references).</p>
+ * <p>Upstream layouts and themes keep naming colour attributes. The Custom
+ * theme points each of those at a role colour resource, and {@link SkPalette}
+ * lays the effective colours over the resources at run time (Android 11 and
+ * later). Below that, {@link ColorOverrideResources} serves the same values to
+ * everything that asks {@code Resources.getColor}.</p>
  */
 final class CustomThemeColors {
     private CustomThemeColors() {
     }
 
-    /** A single customizable colour role. */
-    static final class Entry {
-        final String section;
-        @StringRes final int sectionLabelRes;
-        final String prefKey;
+    /** A section of roles, shown as one section of the UI page. */
+    static final class Section {
+        final String key;
         @StringRes final int labelRes;
-        @StringRes final int descriptionRes;
+        @DrawableRes final int iconRes;
         @ColorRes final int colorRes;
 
-        Entry(String section, @StringRes int sectionLabelRes,
-              String prefKey, @StringRes int labelRes,
-              @StringRes int descriptionRes, @ColorRes int colorRes) {
-            this.section = section;
-            this.sectionLabelRes = sectionLabelRes;
-            this.prefKey = prefKey;
+        Section(String key, @StringRes int labelRes, @DrawableRes int iconRes, @ColorRes int colorRes) {
+            this.key = key;
             this.labelRes = labelRes;
-            this.descriptionRes = descriptionRes;
+            this.iconRes = iconRes;
             this.colorRes = colorRes;
         }
     }
 
-    /**
-     * Customizable roles. Adjacent entries with the same {@link Entry#section}
-     * id are visually grouped under one header (rendered using
-     * {@link Entry#sectionLabelRes}).
-     */
-    static final Entry[] ENTRIES = new Entry[]{
-            // === Backgrounds ===
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_background", R.string.title_custom_color_background,
-                    R.string.title_custom_color_background_desc, R.color.customColorBackground),
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_top_bar_background", R.string.title_custom_color_top_bar_background,
-                    R.string.title_custom_color_top_bar_background_desc, R.color.customColorTopBarBackground),
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_status_bar_background", R.string.title_custom_color_status_bar_background,
-                    R.string.title_custom_color_status_bar_background_desc, R.color.customColorStatusBarBackground),
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_fab_background", R.string.title_custom_color_fab_background,
-                    R.string.title_custom_color_fab_background_desc, R.color.customColorFabBackground),
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_info_background", R.string.title_custom_color_info_background,
-                    R.string.title_custom_color_info_background_desc, R.color.customColorInfoBackground),
-            new Entry("backgrounds", R.string.title_custom_color_section_backgrounds,
-                    "custom_color_thumb", R.string.title_custom_color_thumb,
-                    R.string.title_custom_color_thumb_desc, R.color.customColorThumb),
+    /** A single colour role. */
+    static final class Entry {
+        final String section;
+        final String prefKey;
+        @StringRes final int labelRes;
+        @ColorRes final int colorRes;
+        @ColorRes final int parentRes;
+        final int defaultColor;
 
-            // === Text ===
-            new Entry("text", R.string.title_custom_color_section_text,
-                    "custom_color_text_primary", R.string.title_custom_color_text_primary,
-                    R.string.title_custom_color_text_primary_desc, R.color.customColorTextPrimary),
-            new Entry("text", R.string.title_custom_color_section_text,
-                    "custom_color_top_bar_text", R.string.title_custom_color_top_bar_text,
-                    R.string.title_custom_color_top_bar_text_desc, R.color.customColorTopBarText),
-            new Entry("text", R.string.title_custom_color_section_text,
-                    "custom_color_hint", R.string.title_custom_color_hint,
-                    R.string.title_custom_color_hint_desc, R.color.customColorHint),
-            new Entry("text", R.string.title_custom_color_section_text,
-                    "custom_color_link", R.string.title_custom_color_link,
-                    R.string.title_custom_color_link_desc, R.color.customColorLink),
-            new Entry("text", R.string.title_custom_color_section_text,
-                    "custom_color_info_foreground", R.string.title_custom_color_info_foreground,
-                    R.string.title_custom_color_info_foreground_desc, R.color.customColorInfoForeground),
-
-            // === Icons ===
-            new Entry("icons", R.string.title_custom_color_section_icons,
-                    "custom_color_top_bar_icons", R.string.title_custom_color_top_bar_icons,
-                    R.string.title_custom_color_top_bar_icons_desc, R.color.customColorTopBarIcons),
-            new Entry("icons", R.string.title_custom_color_section_icons,
-                    "custom_color_bottom_action_icons", R.string.title_custom_color_bottom_action_icons,
-                    R.string.title_custom_color_bottom_action_icons_desc, R.color.customColorBottomActionIcons),
-            new Entry("icons", R.string.title_custom_color_section_icons,
-                    "custom_color_bottom_action_icons_disabled", R.string.title_custom_color_bottom_action_icons_disabled,
-                    R.string.title_custom_color_bottom_action_icons_disabled_desc, R.color.customColorBottomActionIconsDisabled),
-            new Entry("icons", R.string.title_custom_color_section_icons,
-                    "custom_color_fab_foreground", R.string.title_custom_color_fab_foreground,
-                    R.string.title_custom_color_fab_foreground_desc, R.color.customColorFabForeground),
-
-            // === Message list accents ===
-            new Entry("accents", R.string.title_custom_color_section_accents,
-                    "custom_color_read", R.string.title_custom_color_read,
-                    R.string.title_custom_color_read_desc, R.color.customColorRead),
-            new Entry("accents", R.string.title_custom_color_section_accents,
-                    "custom_color_unread", R.string.title_custom_color_unread,
-                    R.string.title_custom_color_unread_desc, R.color.customColorUnread),
-            new Entry("accents", R.string.title_custom_color_section_accents,
-                    "custom_color_sender", R.string.title_custom_color_sender,
-                    R.string.title_custom_color_sender_desc, R.color.customColorSender),
-
-            // === Decorations and accents ===
-            new Entry("decorations", R.string.title_custom_color_section_decorations,
-                    "custom_color_accent", R.string.title_custom_color_accent,
-                    R.string.title_custom_color_accent_desc, R.color.customColorAccent),
-            new Entry("decorations", R.string.title_custom_color_section_decorations,
-                    "custom_color_toolbar_border", R.string.title_custom_color_toolbar_border,
-                    R.string.title_custom_color_toolbar_border_desc, R.color.customColorToolbarBorder),
-            new Entry("decorations", R.string.title_custom_color_section_decorations,
-                    "custom_color_separator", R.string.title_custom_color_separator,
-                    R.string.title_custom_color_separator_desc, R.color.customColorSeparator),
-
-            // === Status indicators ===
-            new Entry("status", R.string.title_custom_color_section_status,
-                    "custom_color_warning", R.string.title_custom_color_warning,
-                    R.string.title_custom_color_warning_desc, R.color.customColorWarning),
-            new Entry("status", R.string.title_custom_color_section_status,
-                    "custom_color_encrypt", R.string.title_custom_color_encrypt,
-                    R.string.title_custom_color_encrypt_desc, R.color.customColorEncrypt),
-            new Entry("status", R.string.title_custom_color_section_status,
-                    "custom_color_verified", R.string.title_custom_color_verified,
-                    R.string.title_custom_color_verified_desc, R.color.customColorVerified),
-            new Entry("status", R.string.title_custom_color_section_status,
-                    "custom_color_accept", R.string.title_custom_color_accept,
-                    R.string.title_custom_color_accept_desc, R.color.customColorAccept),
-
-            // === Highlights ===
-            new Entry("highlights", R.string.title_custom_color_section_highlights,
-                    "custom_color_highlight", R.string.title_custom_color_highlight,
-                    R.string.title_custom_color_highlight_desc, R.color.customColorHighlight),
-            new Entry("highlights", R.string.title_custom_color_section_highlights,
-                    "custom_color_bookmark", R.string.title_custom_color_bookmark,
-                    R.string.title_custom_color_bookmark_desc, R.color.customColorBookmark),
-            new Entry("highlights", R.string.title_custom_color_section_highlights,
-                    "custom_color_badge", R.string.title_custom_color_badge,
-                    R.string.title_custom_color_badge_desc, R.color.customColorBadge),
-
-            // === Menu icons ===
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_connect", R.string.title_custom_color_menu_connect,
-                    R.string.title_custom_color_menu_connect_desc, R.color.customColorMenuConnect),
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_message", R.string.title_custom_color_menu_message,
-                    R.string.title_custom_color_menu_message_desc, R.color.customColorMenuMessage),
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_contact", R.string.title_custom_color_menu_contact,
-                    R.string.title_custom_color_menu_contact_desc, R.color.customColorMenuContact),
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_share", R.string.title_custom_color_menu_share,
-                    R.string.title_custom_color_menu_share_desc, R.color.customColorMenuShare),
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_block", R.string.title_custom_color_menu_block,
-                    R.string.title_custom_color_menu_block_desc, R.color.customColorMenuBlock),
-            new Entry("menu", R.string.title_custom_color_section_menu,
-                    "custom_color_menu_delete", R.string.title_custom_color_menu_delete,
-                    R.string.title_custom_color_menu_delete_desc, R.color.customColorMenuDelete),
-    };
-
-    /** Resource id → pref key map; built once at class init from {@link #ENTRIES}. */
-    private static final Map<Integer, String> RES_TO_PREF;
-
-    static {
-        Map<Integer, String> m = new LinkedHashMap<>();
-        for (Entry e : ENTRIES)
-            m.put(e.colorRes, e.prefKey);
-        RES_TO_PREF = m;
+        Entry(String section, String prefKey, @StringRes int labelRes,
+              @ColorRes int colorRes, @ColorRes int parentRes, int defaultColor) {
+            this.section = section;
+            this.prefKey = prefKey;
+            this.labelRes = labelRes;
+            this.colorRes = colorRes;
+            this.parentRes = parentRes;
+            this.defaultColor = defaultColor;
+        }
     }
 
-    /**
-     * Returns the effective colour for a given customizable entry — the user's
-     * override if set, otherwise the XML default. Used by the picker UI to
-     * display the swatch.
-     */
+    static final Section[] SECTIONS = SkRoleTable.SECTIONS;
+    static final Entry[] ENTRIES = SkRoleTable.ROLES;
+
+    private static final Map<Integer, Entry> BY_RES;
+
+    // Counts the changes of any role, so that a palette built from older
+    // colours can be told apart
+    private static volatile int generation = 0;
+
+    static {
+        Map<Integer, Entry> m = new HashMap<>();
+        for (Entry e : ENTRIES)
+            m.put(e.colorRes, e);
+        BY_RES = m;
+    }
+
+    static int generation() {
+        return generation;
+    }
+
+    static void changed() {
+        generation++;
+    }
+
+    @Nullable
+    static Entry entry(@ColorRes int colorRes) {
+        return BY_RES.get(colorRes);
+    }
+
+    /** The colour a role shows: its own value, else its parent, else its default. */
     static int getEffectiveColor(@NonNull Context context, @NonNull Entry entry) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return effective(prefs, entry, 0);
+    }
+
+    private static int effective(SharedPreferences prefs, Entry entry, int depth) {
         if (prefs.contains(entry.prefKey))
-            return prefs.getInt(entry.prefKey, 0);
-        return ContextCompat.getColor(context, entry.colorRes);
+            return prefs.getInt(entry.prefKey, entry.defaultColor);
+        if (entry.parentRes != 0 && depth < 16) {
+            Entry parent = BY_RES.get(entry.parentRes);
+            if (parent != null)
+                return effective(prefs, parent, depth + 1);
+        }
+        return entry.defaultColor;
+    }
+
+    /** The colour of a role, by its colour resource. */
+    static int color(@NonNull Context context, @ColorRes int colorRes) {
+        Entry entry = BY_RES.get(colorRes);
+        if (entry == null)
+            return context.getResources().getColor(colorRes);
+        return getEffectiveColor(context, entry);
+    }
+
+    static boolean isSet(@NonNull Context context, @NonNull Entry entry) {
+        return PreferenceManager.getDefaultSharedPreferences(context).contains(entry.prefKey);
+    }
+
+    static void reset(@NonNull Context context, @NonNull Entry entry) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().remove(entry.prefKey).apply();
+    }
+
+    static void resetAll(@NonNull Context context) {
+        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+        for (Entry e : ENTRIES)
+            editor.remove(e.prefKey);
+        editor.commit();
+    }
+
+    /** Every role resource with the colour it shows now, for {@link SkPalette}. */
+    static Map<Integer, Integer> resourceColors(@NonNull Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        Map<Integer, Integer> map = new LinkedHashMap<>();
+        for (Entry e : ENTRIES)
+            map.put(e.colorRes, effective(prefs, e, 0));
+        return map;
     }
 
     /** True if the user is currently on the Custom theme. */
@@ -230,30 +173,28 @@ final class CustomThemeColors {
         return "custom".equals(prefs.getString("theme", null));
     }
 
-    /** True if the given pref key belongs to one of the customizable colour entries. */
+    /** True if the given pref key belongs to one of the colour roles. */
     static boolean isCustomColorPref(@Nullable String key) {
         return key != null && key.startsWith("custom_color_");
     }
 
     /**
-     * If {@code colorRes} is a customizable colour AND the active theme is Custom AND
-     * the user has set an override pref, returns the override. Otherwise returns null
-     * so the caller can fall back to the XML default.
+     * If {@code colorRes} is a role AND the active theme is Custom, returns the
+     * colour the role shows. Otherwise returns null so the caller can fall back
+     * to the XML default.
      */
     @Nullable
     static Integer getOverrideForColorRes(@NonNull Context context, @ColorRes int colorRes) {
-        String prefKey = RES_TO_PREF.get(colorRes);
-        if (prefKey == null) return null;
+        Entry entry = BY_RES.get(colorRes);
+        if (entry == null) return null;
         if (!isCustomTheme(context)) return null;
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!prefs.contains(prefKey)) return null;
-        return prefs.getInt(prefKey, 0);
+        return getEffectiveColor(context, entry);
     }
 
     /**
-     * If a theme attribute resolves (in the active theme) to one of the customizable
-     * colour resources AND the active theme is Custom AND the user has set an override
-     * pref for that resource, returns the override. Otherwise returns null. Used by
+     * If a theme attribute resolves (in the active theme) to a role colour
+     * resource AND the active theme is Custom, returns the colour the role
+     * shows. Otherwise returns null. Used by
      * {@link Helper#resolveColor(Context, int, int)} to short-circuit the
      * obtainStyledAttributes path.
      */

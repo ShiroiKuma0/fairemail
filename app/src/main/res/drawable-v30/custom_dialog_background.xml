@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma fork: no colour here; drawn in code from the roles, see SkPanels -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    class="eu.faircode.email.SkPanels$Dialog" />

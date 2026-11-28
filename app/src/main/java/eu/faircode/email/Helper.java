@@ -2280,12 +2280,14 @@ public class Helper {
             // panel with a yellow border and yellow text. Replace the Material
             // grey surface drawable and clear its tint so our border shows.
             View view = snackbar.getView();
-            view.setBackground(ContextCompat.getDrawable(context, R.drawable.custom_dialog_background));
+            view.setBackground(SkWidgets.panel(context,
+                    CustomThemeColors.color(context, R.color.customColorSnackbarGround),
+                    CustomThemeColors.color(context, R.color.customColorSnackbarFrame), 2, 8));
             ViewCompat.setBackgroundTintList(view, null);
             TextView tvText = view.findViewById(com.google.android.material.R.id.snackbar_text);
             if (tvText != null)
-                tvText.setTextColor(resolveCustomColor(context, R.color.customColorTextPrimary));
-            snackbar.setActionTextColor(resolveCustomColor(context, R.color.customColorAccent));
+                tvText.setTextColor(CustomThemeColors.color(context, R.color.customColorSnackbarText));
+            snackbar.setActionTextColor(CustomThemeColors.color(context, R.color.customColorSnackbarAction));
             return snackbar;
         }
 

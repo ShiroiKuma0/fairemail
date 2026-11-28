@@ -7,10 +7,10 @@
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/customColorBackground" />
+    <solid android:color="@color/customColorMenuGround" />
     <stroke
         android:width="2dp"
-        android:color="@color/customColorAccent" />
+        android:color="@color/customColorMenuFrame" />
     <corners android:radius="6dp" />
     <padding
         android:top="4dp"
