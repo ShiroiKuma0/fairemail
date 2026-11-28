@@ -2,6 +2,11 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. The full upstream FairEmail changelog follows below the divider.
 
+### 1.2342+001 — on FairEmail 1.2342
+
+* Rebased the fork onto upstream FairEmail 1.2342, 37 commits. It **fixes S/MIME encrypt-only**, fixes searching on Xiaomi HyperOS 4, and **hardens security**: private files and content can no longer be shared out of the app, AMP messages lose dangerous elements and attributes, the nesting depth of multipart messages is checked, and the Android system backup must be encrypted. It also improves the extraction of inline PGP, fixes two memory leaks, deletes only the calendar files the app made itself, and updates Jsoup to 1.24.1, AndroidX, the Public Suffix List and the translations
+* All fork features are carried over unchanged, the flat snackbar pill of 1.2341+003 included. No toolchain change
+
 ### 1.2341+003 — on FairEmail 1.2341
 
 * **The action button of a snackbar is a flat pill.** In the Custom theme the action of a snackbar, such as **Undo** after moving or deleting a message, was drawn as a pill over the full height of the snackbar: nearly a circle, touching the yellow frame of the snackbar above and below. It is now drawn inset from the frame, lower and wider, with room beside its text, so it reads as a button inside the box rather than as part of its border
