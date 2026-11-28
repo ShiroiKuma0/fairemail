@@ -2,6 +2,12 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. The full upstream FairEmail changelog follows below the divider.
 
+1.2342+008 — on FairEmail 1.2342
+
+* **Each group of screens has colours of its own.** Until now a colour such as the warning colour or the primary text was one setting for the whole app. The app is now divided into nine groups of screens — messages, writing a message, accounts and folders, set-up, main window and navigation, dialogs, settings, rules / templates / contacts / logs, and everything else — and every colour a group uses is a role of its own: **86 new roles, 180 in all**. They are on the UI page as nine sections named “Screens: …”. Each follows its app-wide colour until you set it, so nothing changes by itself, and the other themes of FairEmail look as before
+* What stays app-wide: two views on the same group of screens that use the same colour still share it, and so do the colours inside FairEmail's own shapes and the ones its code looks up. Home-screen widgets keep their own look
+* **Long-press hints behave as on stock Android again.** On a view with a long-press action of its own, that action comes first and the hint shows only when the action does not take the long-press; in 1.2342+007 such a view showed no hint at all
+
 1.2342+007 — on FairEmail 1.2342
 
 * **Every colour is a role of its own, and a colour you set now reaches the whole app.** The Custom theme had 34 colour roles, and many settings never showed: whatever a screen reads while it is being built ignored them. There are now **94 roles in 13 sections** — Foundation, Buttons, Text, Bars, Dialogs, Switches, Lists, Menus, Check boxes and radio buttons, Text fields, Status marks, Toasts and hints, This page — and the theme lays the colours you set over the app's resources, so layouts, icons and shapes all follow. A role you have not set follows its foundation colour. This needs Android 11 or later; older systems show the defaults. **A colour set in an earlier build that never took effect will take effect now**

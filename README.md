@@ -6,19 +6,19 @@
 
 **A black-and-yellow FairEmail, tuned for the Huawei Mate XT tri-fold.**
 
-A fork of [FairEmail](https://github.com/M66B/FairEmail) with **major additions**: a fully customisable black/yellow theme in which every colour is one of 94 settable roles, an app language picker with flags, a complete Japanese translation of the fork, per-role custom fonts and weights, a dedicated 白い熊 FairEmail UI page with one-tap export/import of everything including the mail store, a headless automation export plus a signature-pinned data door that lets a backup app take this app away with its mail, a whole-folder fetch with a live progress meter and a stop button, a folded two-line message subject, and every Pro feature unlocked.
+A fork of [FairEmail](https://github.com/M66B/FairEmail) with **major additions**: a fully customisable black/yellow theme in which every colour is one of 180 settable roles, an app language picker with flags, a complete Japanese translation of the fork, per-role custom fonts and weights, a dedicated 白い熊 FairEmail UI page with one-tap export/import of everything including the mail store, a headless automation export plus a signature-pinned data door that lets a backup app take this app away with its mail, a whole-folder fetch with a live progress meter and a stop button, a folded two-line message subject, and every Pro feature unlocked.
 
 Installs **side-by-side** with the official FairEmail (app id `shiroikuma.fairemail`).
 
-**📥 Latest release: [`1.2342+007`](https://github.com/ShiroiKuma0/fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/fairemail/releases)
+**📥 Latest release: [`1.2342+008`](https://github.com/ShiroiKuma0/fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/fairemail/releases)
 
 </div>
 
 ---
 
-## 🎨 Custom black-and-yellow theme: 94 colour roles that reach everything
+## 🎨 Custom black-and-yellow theme: 180 colour roles that reach everything
 
-A new **Custom** theme — yellow text on a pure-black background — in which **every item has a colour role of its own: 94 roles in 13 sections**, from the background and the accent down to the dot of a switch that is off, the frame of a dialog and the text of a toast. FairEmail's own screens are not rewritten; the theme lays the colours you set over the app's resources as each screen opens, so layouts, icons and shapes all follow (Android 11 and later). A role you have not touched follows its foundation colour, so two taps restyle the app and ninety-two more fine-tune it.
+A new **Custom** theme — yellow text on a pure-black background — in which **every item has a colour role of its own: 180 roles in 22 sections**, from the background and the accent down to the dot of a switch that is off, the frame of a dialog and the text of a toast — and **each group of screens has its own set**, so the settings can be coloured apart from the message list. FairEmail's own screens are not rewritten; the theme lays the colours you set over the app's resources as each screen opens, so layouts, icons and shapes all follow (Android 11 and later). A role you have not touched follows its foundation colour, so two taps restyle the app and the rest fine-tune it.
 
 ---
 
