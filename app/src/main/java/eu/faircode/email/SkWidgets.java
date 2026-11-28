@@ -309,28 +309,74 @@ final class SkWidgets {
 
     // The platform's long-press hint takes its frame from theme attributes
     // that are not public, so it cannot be themed: every view that carries a
-    // hint hands it to a small popup in the toast roles instead. A view with
-    // a long-press action of its own keeps that action and loses the hint.
+    // hint hands it to a small popup in the toast roles instead. As on the
+    // platform, a long-press action of the view itself comes first, and the
+    // hint shows when that action does not take the long-press. The listener
+    // a view has can only be read by reflection; where that is refused, a
+    // view with a listener of its own keeps it and shows no hint.
+    private static java.lang.reflect.Field fieldInfo;
+    private static java.lang.reflect.Field fieldLong;
+    private static boolean noReflection = false;
+
+    private static View.OnLongClickListener listenerOf(View view) throws Throwable {
+        if (fieldInfo == null) {
+            fieldInfo = View.class.getDeclaredField("mListenerInfo");
+            fieldInfo.setAccessible(true);
+        }
+        Object info = fieldInfo.get(view);
+        if (info == null)
+            return null;
+        if (fieldLong == null) {
+            fieldLong = info.getClass().getDeclaredField("mOnLongClickListener");
+            fieldLong.setAccessible(true);
+        }
+        return (View.OnLongClickListener) fieldLong.get(info);
+    }
+
+    private static class Hint implements View.OnLongClickListener {
+        private final View.OnLongClickListener inner;
+
+        Hint(View.OnLongClickListener inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public boolean onLongClick(View v) {
+            if (inner != null && inner.onLongClick(v))
+                return true;
+            Object hint = v.getTag(R.id.sk_tooltip_text);
+            if (hint instanceof CharSequence)
+                showTooltip(v, (CharSequence) hint);
+            return true;
+        }
+    }
+
     @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
     private static void adoptTooltips(View view) {
         CharSequence text = view.getTooltipText();
         if (text != null) {
             view.setTooltipText(null);
-            boolean ours = (view.getTag(R.id.sk_tooltip_text) != null);
-            boolean own = (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
-                    view.hasOnLongClickListeners());
-            if (ours || !own) {
-                view.setTag(R.id.sk_tooltip_text, text);
-                if (!ours)
-                    view.setOnLongClickListener(new View.OnLongClickListener() {
-                        @Override
-                        public boolean onLongClick(View v) {
-                            Object hint = v.getTag(R.id.sk_tooltip_text);
-                            if (hint instanceof CharSequence)
-                                showTooltip(v, (CharSequence) hint);
-                            return true;
-                        }
-                    });
+            view.setTag(R.id.sk_tooltip_text, text);
+        }
+        if (view.getTag(R.id.sk_tooltip_text) != null) {
+            boolean done = false;
+            if (!noReflection)
+                try {
+                    // Also catches a listener the app set after the hint was adopted
+                    View.OnLongClickListener now = listenerOf(view);
+                    if (!(now instanceof Hint))
+                        view.setOnLongClickListener(new Hint(now));
+                    done = true;
+                } catch (Throwable ex) {
+                    noReflection = true;
+                    Log.w(ex);
+                }
+            if (!done && view.getTag(R.id.sk_tooltip_set) == null) {
+                view.setTag(R.id.sk_tooltip_set, Boolean.TRUE);
+                boolean own = (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+                        view.hasOnLongClickListeners());
+                if (!own)
+                    view.setOnLongClickListener(new Hint(null));
             }
         }
         if (view instanceof android.view.ViewGroup) {
