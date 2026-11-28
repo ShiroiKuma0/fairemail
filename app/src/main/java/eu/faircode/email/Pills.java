@@ -59,8 +59,10 @@ class Pills {
                 id == android.R.id.button3);
         boolean main = (id == android.R.id.button1);
 
-        float density = context.getResources().getDisplayMetrics().density;
-        int accent = MenuPills.accent(context);
+        int accent = MenuPills.color(context, dialog ? R.color.customColorDialogButtonFrame
+                : main ? R.color.customColorButtonMainFrame : R.color.customColorButtonFrame);
+        if (main)
+            accent = MenuPills.color(context, R.color.customColorButtonMainFrame);
 
         // A tint would paint over the frame
         button.setBackgroundTintList(null);
@@ -68,7 +70,7 @@ class Pills {
             ((AppCompatButton) button).setSupportBackgroundTintList(null);
 
         if (id == com.google.android.material.R.id.snackbar_action) {
-            snackbar(button, accent);
+            snackbar(button, MenuPills.color(context, R.color.customColorSnackbarAction));
             return;
         }
 
@@ -95,7 +97,8 @@ class Pills {
                     CustomThemeColors.isCustomTheme(dialog.getContext())) {
                 Button button = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE);
                 if (button != null)
-                    style(button, MenuPills.warning(button.getContext()), true, true);
+                    style(button, MenuPills.color(button.getContext(), R.color.customColorButtonDelete), true, true);
+                    button.setTextColor(states(MenuPills.color(button.getContext(), R.color.customColorButtonDelete)));
             }
         } catch (Throwable ex) {
             Log.e(ex);
@@ -122,10 +125,14 @@ class Pills {
             button.setPadding(pad, top, pad, bottom);
             button.setMinWidth(Math.round(80 * density));
             button.setMinimumWidth(Math.round(80 * density));
-            button.setTextColor(states(accent));
+            button.setTextColor(states(MenuPills.color(context,
+                    main ? R.color.customColorButtonMainText : R.color.customColorDialogButtonText)));
         } else {
             button.setBackground(pill);
             button.setPadding(left, top, right, bottom);
+            // A label in a colour of its own (a warning, a link) keeps it
+            if (button.getCurrentTextColor() == MenuPills.color(context, R.color.customColorTextPrimary))
+                button.setTextColor(states(MenuPills.color(context, R.color.customColorButtonText)));
         }
 
         if (main)
