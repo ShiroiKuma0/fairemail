@@ -106,7 +106,14 @@ abstract class ActivityBase extends AppCompatActivity implements SharedPreferenc
     @Override
     protected void attachBaseContext(Context base) {
         originalContext = base;
-        super.attachBaseContext(new ColorOverrideContextWrapper(ApplicationEx.getLocalizedContext(base)));
+        // shiroikuma fork: the colour roles go over the resources before the
+        // wrapper takes them over and before anything is inflated
+        Context localized = ApplicationEx.getLocalizedContext(base);
+        SkPalette.apply(localized);
+        // From Android 11 on the loader serves every colour, and shapes drawn
+        // by a class of the app need the resources' own class loader
+        super.attachBaseContext(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? localized : new ColorOverrideContextWrapper(localized));
     }
 
     Context getOriginalContext() {
@@ -340,6 +347,7 @@ abstract class ActivityBase extends AppCompatActivity implements SharedPreferenc
 
         Window window = getWindow();
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(lifecycleCallbacks, true);
+        SkWidgets.watch(this); // shiroikuma fork
 
         this.contacts = hasPermission(Manifest.permission.READ_CONTACTS);
 

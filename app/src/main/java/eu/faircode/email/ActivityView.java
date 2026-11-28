@@ -377,7 +377,8 @@ public class ActivityView extends ActivityBilling implements FragmentManager.OnB
             // The drawer's child lists paint opaque rows, so a background border would
             // be covered. The content is kept un-dimmed via colorDrawerScrim=transparent
             // in AppThemeCustom (the scrim colour is re-applied at runtime in setupDrawer).
-            drawerContainer.setForeground(ContextCompat.getDrawable(this, R.drawable.custom_drawer_border));
+            drawerContainer.setForeground(SkWidgets.rightEdge(this,
+                    CustomThemeColors.color(this, R.color.customColorDrawerFrame)));
         }
 
         ibExpanderNav = drawerContainer.findViewById(R.id.ibExpanderNav);

@@ -165,3 +165,7 @@
 #EvalEx
 -dontwarn lombok.Generated
 -keep class com.ezylang.evalex.** {*;}
+# shiroikuma fork: shapes named by class in drawable-v30, and the bridge into Material
+-keep class eu.faircode.email.SkPanels { *; }
+-keep class eu.faircode.email.SkPanels$* { *; }
+-keep class com.google.android.material.color.SkColorLoaderBridge { *; }
