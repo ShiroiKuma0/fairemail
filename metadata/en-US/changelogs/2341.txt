@@ -2,6 +2,11 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. The full upstream FairEmail changelog follows below the divider.
 
+1.2341+003 — on FairEmail 1.2341
+
+* **The action button of a snackbar is a flat pill.** In the Custom theme the action of a snackbar, such as **Undo** after moving or deleting a message, was drawn as a pill over the full height of the snackbar: nearly a circle, touching the yellow frame of the snackbar above and below. It is now drawn inset from the frame, lower and wider, with room beside its text, so it reads as a button inside the box rather than as part of its border
+* The button keeps its full touch height; only the drawn frame became flatter. The change covers every snackbar that carries an action, not only Undo
+
 1.2341+002 — on FairEmail 1.2341
 
 * **The device search finds words inside addresses and host names again.** With the search index switched on, a search for a word such as `odorik` returned only the messages where the word stood alone, and missed every message that had it only as part of `kontakt@odorik.cz` or `Odorik.cz`: one result where the mail server found ten. Every hit of the index is checked once more by a whole word filter, and that filter ended a word only at whitespace, while the word breaker in front of it keeps a host name such as `odorik.cz` together as one word. The filter now ends a word at **any character that is not a letter or a digit**, which is the rule the index itself applies, so the two no longer disagree
