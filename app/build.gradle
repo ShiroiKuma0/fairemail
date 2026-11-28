@@ -23,6 +23,19 @@ Properties localProperties = new Properties()
 if (rootProject.file("local.properties").exists())
     localProperties.load(new FileInputStream(rootProject.file("local.properties")))
 
+// shiroikuma fork: one colour role per group of screens and colour attribute.
+// The task copies src/main/res and rewrites the layouts of the copy; a failure
+// stops the build.
+def skItemRolesDir = layout.buildDirectory.dir("generated/sk-item-roles").get().asFile
+tasks.register("skItemRoles", Exec) {
+    def script = rootProject.file("tools/shiroikuma/gen_roles.py")
+    inputs.file(script)
+    inputs.dir("src/main/res")
+    outputs.dir(skItemRolesDir)
+    commandLine "python3", script.absolutePath, "--rewrite", skItemRolesDir.absolutePath
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn "skItemRoles" }
+
 android {
     //compileSdkExtension 4 // https://developer.android.com/guide/sdk-extensions
     //compileSdkPreview "VanillaIceCream"
@@ -90,7 +103,11 @@ android {
         amazon {
             java.srcDirs = ['src/main/java', 'src/amazon/java', 'src/extra/java']
         }
-        main.res.srcDirs += 'src/main/resExtra'
+        // shiroikuma fork: the build takes its resources from the copy the
+        // skItemRoles task rewrites (the layouts name a colour attribute per group
+        // of screens), never from src/main/res directly; the sources keep the
+        // attributes of upstream. See tools/shiroikuma/gen_roles.py.
+        main.res.srcDirs = [new File(skItemRolesDir, "res"), 'src/main/resExtra']
     }
 
     lint {

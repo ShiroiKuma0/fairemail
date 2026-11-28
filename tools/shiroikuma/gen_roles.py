@@ -17,6 +17,8 @@ and live in the default values/ only: a qualified copy would beat the values the
 run-time loader lays over them.
 """
 import os
+import re
+import shutil
 import sys
 
 YELLOW = "#FFFF00"
@@ -150,6 +152,130 @@ ROLES = [
 ]
 
 
+# --- Item roles: one role per group of screens and colour attribute ---
+#
+# Upstream layouts name a colour attribute ("?attr/colorWarning"), and one
+# attribute would be one role for the whole app. So that the screens can be
+# coloured apart, each group of screens gets an attribute of its own per colour
+# attribute its layouts use: "?attr/skc_<area>_<attribute>". The build rewrites
+# a COPY of the layouts to name those (--rewrite, run by the Gradle task
+# skItemRoles); the sources stay as upstream wrote them. Two generated theme
+# overlays give the new attributes their meaning: under the Custom theme each
+# points at an item role, which follows the role of the original attribute
+# until it is set; under every other theme each is an alias of the original
+# attribute, so those themes look as before.
+
+# key, English, Japanese, icon, section-icon colour role
+AREAS = [
+    ("messages", "Screens: messages", "画面：メッセージ", "twotone_mail_24", "section_frame"),
+    ("compose", "Screens: writing a message", "画面：メッセージの作成", "twotone_edit_24", "section_words"),
+    ("accounts", "Screens: accounts and folders", "画面：アカウントとフォルダー", "twotone_account_circle_24", "section_base"),
+    ("setup", "Screens: set-up", "画面：セットアップ", "twotone_build_24", "section_controls"),
+    ("navigation", "Screens: main window and navigation", "画面：メイン画面とナビゲーション", "twotone_list_alt_24", "section_frame"),
+    ("dialog", "Screens: dialogs", "画面：ダイアログ", "twotone_feedback_24", "section_reach"),
+    ("settings", "Screens: settings", "画面：設定", "twotone_settings_24", "section_base"),
+    ("tools", "Screens: rules, templates, contacts, logs", "画面：ルール・テンプレート・連絡先・ログ", "twotone_filter_alt_24", "section_controls"),
+    ("other", "Screens: everything else", "画面：その他", "twotone_extension_24", "section_frame"),
+]
+
+# Layouts another process inflates, with the theme of the manifest and no
+# overlay: they keep the attributes of upstream
+SKIP = re.compile(r"^(widget|item_widget|notification|toast)")
+
+
+def area_of(name):
+    if "compose" in name:
+        return "compose"
+    if name.startswith(("item_message", "fragment_messages", "fragment_message", "include_message")):
+        return "messages"
+    if name.startswith("fragment_options"):
+        return "settings"
+    if name.startswith("dialog_"):
+        return "dialog"
+    if name.startswith(("item_nav", "activity_", "include_nav")):
+        return "navigation"
+    if name.startswith(("item_account", "fragment_accounts", "item_folder", "fragment_folder",
+                        "item_identity", "fragment_identities")):
+        return "accounts"
+    if name.startswith(("fragment_setup", "fragment_account", "fragment_identity", "fragment_pop",
+                        "fragment_oauth", "fragment_gmail", "fragment_quick", "include_setup")):
+        return "setup"
+    if any(t in name for t in ("rule", "answer", "contact", "operation", "log", "certificate")):
+        return "tools"
+    return "other"
+
+
+REF = re.compile(r'"\?(android:)?attr/([A-Za-z]+)"')
+
+
+def theme_map(root):
+    """attribute (with its android: prefix) -> role key, from AppThemeCustom."""
+    text = open(os.path.join(root, "app/src/main/res/values/styles.xml"), encoding="utf-8").read()
+    block = re.search(r'<style name="AppThemeCustom".*?</style>', text, re.S).group(0)
+    by_res = {res(r[1]): r[1] for r in ROLES}
+    out = {}
+    for name, target in re.findall(r'<item name="([A-Za-z:]+)">@color/(customColor[A-Za-z]+)</item>', block):
+        if target in by_res:
+            out[name] = by_res[target]
+    return out
+
+
+def layout_dirs(resdir):
+    return sorted(d for d in os.listdir(resdir) if d == "layout" or d.startswith("layout-"))
+
+
+def attr_name(area, android, name):
+    return "skc_%s_%s%s" % (area, "a_" if android else "", name)
+
+
+def scan(root):
+    """Every (area, android?, attribute) the layouts use, with its base role."""
+    mapping = theme_map(root)
+    resdir = os.path.join(root, "app/src/main/res")
+    found = {}
+    for d in layout_dirs(resdir):
+        for f in sorted(os.listdir(os.path.join(resdir, d))):
+            if not f.endswith(".xml") or SKIP.match(f):
+                continue
+            text = open(os.path.join(resdir, d, f), encoding="utf-8").read()
+            for android, name in REF.findall(text):
+                full = (android or "") + name
+                if full in mapping:
+                    found[(area_of(f[:-4]), bool(android), name)] = mapping[full]
+    return found
+
+
+def rewrite(root, out):
+    """Copies the resources to out/res with the layouts naming the item attributes."""
+    mapping = theme_map(root)
+    src = os.path.join(root, "app/src/main/res")
+    dst = os.path.join(out, "res")
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    count = 0
+    for d in layout_dirs(dst):
+        for f in sorted(os.listdir(os.path.join(dst, d))):
+            if not f.endswith(".xml") or SKIP.match(f):
+                continue
+            path = os.path.join(dst, d, f)
+            text = open(path, encoding="utf-8").read()
+            area = area_of(f[:-4])
+
+            def repl(m):
+                full = (m.group(1) or "") + m.group(2)
+                if full not in mapping:
+                    return m.group(0)
+                return '"?attr/%s"' % attr_name(area, bool(m.group(1)), m.group(2))
+
+            new, n = REF.subn(repl, text)
+            if new != text:
+                count += n
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(new)
+    print("rewrote the layouts into %s" % dst)
+
+
 def camel(key):
     return "".join(p[:1].upper() + p[1:] for p in key.split("_"))
 
@@ -164,6 +290,24 @@ def esc(text):
 
 def main():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if len(sys.argv) == 3 and sys.argv[1] == "--rewrite":
+        return rewrite(root, sys.argv[2])
+
+    # The item roles join the table: a section per group of screens, before
+    # the section of the page itself
+    items = scan(root)
+    base = {r[1]: r for r in ROLES}
+    at = [s[0] for s in SECTIONS].index("page")
+    for i, a in enumerate(AREAS):
+        SECTIONS.insert(at + i, ("i_" + a[0], a[1], a[2], a[3], a[4]))
+    item_attrs = []
+    for area in [a[0] for a in AREAS]:
+        for (ar, android, name), role in sorted(items.items()):
+            if ar != area:
+                continue
+            key = "i_%s_%s%s" % (area, "a_" if android else "", re.sub(r"(?<!^)([A-Z])", r"_\1", name).lower())
+            ROLES.append(("i_" + area, key, "=" + role, base[role][3], base[role][4]))
+            item_attrs.append((attr_name(area, android, name), key, ("android:" if android else "") + name))
     by_key = {r[1]: r for r in ROLES}
     assert len(by_key) == len(ROLES), "duplicate role key"
     sections = {s[0] for s in SECTIONS}
@@ -224,7 +368,25 @@ def main():
         out += ["</resources>", ""]
         return out
 
+    overlay = ['<?xml version="1.0" encoding="utf-8"?>',
+               "<!-- GENERATED by tools/shiroikuma/gen_roles.py - do not edit by hand.",
+               "     The colour attributes of the groups of screens, and the two overlays",
+               "     that give them their meaning: SkItemRoles under the Custom theme,",
+               "     SkItemAliases under every other one. Applied in code to every theme. -->",
+               "<resources>"]
+    for attr, key, orig in item_attrs:
+        overlay.append('    <attr name="%s" format="reference|color" />' % attr)
+    overlay.append('    <style name="SkItemRoles">')
+    for attr, key, orig in item_attrs:
+        overlay.append('        <item name="%s">@color/%s</item>' % (attr, res(key)))
+    overlay.append("    </style>")
+    overlay.append('    <style name="SkItemAliases">')
+    for attr, key, orig in item_attrs:
+        overlay.append('        <item name="%s">?%s</item>' % (attr, orig.replace("android:", "android:attr/") if orig.startswith("android:") else "attr/" + orig))
+    overlay += ["    </style>", "</resources>", ""]
+
     files = {
+        "app/src/main/res/values/sk_items.xml": overlay,
         "app/src/main/java/eu/faircode/email/SkRoleTable.java": java,
         "app/src/main/res/values/colors_custom.xml": colors,
         "app/src/main/res/values/strings_sk_roles.xml": strings(0),

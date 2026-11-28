@@ -55,6 +55,22 @@ final class SkPalette {
 
     private static final WeakHashMap<Resources, Applied> applied = new WeakHashMap<>();
 
+    // Gives a theme the colour attributes of the groups of screens (see
+    // tools/shiroikuma/gen_roles.py): the item roles under the Custom theme,
+    // aliases of the attributes of upstream under every other one. Every
+    // context a rewritten layout is inflated from needs it, or the layout
+    // names an attribute its theme does not know.
+    static void overlay(Context themed) {
+        if (themed == null)
+            return;
+        try {
+            themed.getTheme().applyStyle(CustomThemeColors.isCustomTheme(themed)
+                    ? R.style.SkItemRoles : R.style.SkItemAliases, true);
+        } catch (Throwable ex) {
+            Log.e(ex);
+        }
+    }
+
     static synchronized void apply(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || context == null)
             return;

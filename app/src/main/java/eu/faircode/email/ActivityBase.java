@@ -348,6 +348,7 @@ abstract class ActivityBase extends AppCompatActivity implements SharedPreferenc
         Window window = getWindow();
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(lifecycleCallbacks, true);
         SkWidgets.watch(this); // shiroikuma fork
+        SkPalette.overlay(this); // shiroikuma fork
 
         this.contacts = hasPermission(Manifest.permission.READ_CONTACTS);
 
@@ -360,6 +361,7 @@ abstract class ActivityBase extends AppCompatActivity implements SharedPreferenc
         if (!this.getClass().equals(ActivityMain.class)) {
             themeId = FragmentDialogTheme.getTheme(this);
             setTheme(themeId);
+            SkPalette.overlay(this); // shiroikuma fork
 
             EdgeToEdge.enable(this);
 
