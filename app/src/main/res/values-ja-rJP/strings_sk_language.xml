@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- shiroikuma fork: the App language section and its picker -->
+    <string name="sk_lang_title">アプリの言語</string>
+    <string name="sk_lang_system">システムの既定</string>
+    <string name="sk_lang_row">言語: %1$s</string>
+</resources>
