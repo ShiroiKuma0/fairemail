@@ -151,6 +151,7 @@ public class ApplicationEx extends Application
             Context tcontext = themeCache.get(style);
             if (tcontext == null) {
                 tcontext = new ContextThemeWrapper(context.getApplicationContext(), style);
+                SkPalette.overlay(tcontext); // shiroikuma fork
                 themeCache.put(style, tcontext);
             }
             return tcontext;
@@ -171,6 +172,12 @@ public class ApplicationEx extends Application
                     if (key == null || "theme".equals(key) || CustomThemeColors.isCustomColorPref(key)) {
                         CustomThemeColors.changed();
                         SkPalette.apply(ApplicationEx.this);
+                        if (key == null || "theme".equals(key)) {
+                            SkPalette.overlay(ApplicationEx.this);
+                            synchronized (themeCache) {
+                                themeCache.clear();
+                            }
+                        }
                     }
                 }
             };
@@ -185,6 +192,7 @@ public class ApplicationEx extends Application
             PreferenceManager.getDefaultSharedPreferences(this)
                     .registerOnSharedPreferenceChangeListener(skRoleListener);
             SkPalette.apply(this);
+            SkPalette.overlay(this);
         } catch (Throwable ex) {
             Log.e(ex);
         }
