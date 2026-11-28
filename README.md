@@ -6,19 +6,19 @@
 
 **A black-and-yellow FairEmail, tuned for the Huawei Mate XT tri-fold.**
 
-A fork of [FairEmail](https://github.com/M66B/FairEmail) with **major additions**: a fully customisable black/yellow theme with a 28-role colour picker, per-role custom fonts and weights, a dedicated 白い熊 FairEmail UI page with one-tap export/import of everything including the mail store, a headless automation export plus a signature-pinned data door that lets a backup app take this app away with its mail, a whole-folder fetch with a live progress meter and a stop button, a folded two-line message subject, and every Pro feature unlocked.
+A fork of [FairEmail](https://github.com/M66B/FairEmail) with **major additions**: a fully customisable black/yellow theme in which every colour is one of 94 settable roles, an app language picker with flags, a complete Japanese translation of the fork, per-role custom fonts and weights, a dedicated 白い熊 FairEmail UI page with one-tap export/import of everything including the mail store, a headless automation export plus a signature-pinned data door that lets a backup app take this app away with its mail, a whole-folder fetch with a live progress meter and a stop button, a folded two-line message subject, and every Pro feature unlocked.
 
 Installs **side-by-side** with the official FairEmail (app id `shiroikuma.fairemail`).
 
-**📥 Latest release: [`1.2341+003`](https://github.com/ShiroiKuma0/fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/fairemail/releases)
+**📥 Latest release: [`1.2342+007`](https://github.com/ShiroiKuma0/fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/fairemail/releases)
 
 </div>
 
 ---
 
-## 🎨 Custom black-and-yellow theme with a 28-role colour picker
+## 🎨 Custom black-and-yellow theme: 94 colour roles that reach everything
 
-A new **Custom** theme — yellow text on a pure-black background with a gold unread accent — plus a data-driven colour picker on the 白い熊 FairEmail UI page that exposes **28 colour roles across 7 sections** (Backgrounds, Text, Icons, Message-list accents, Decorations and accents, Status indicators, Highlights). Every surface that FairEmail can reach through its theme is yours to recolour, and the picker walks a single table so the palette stays consistent across the app.
+A new **Custom** theme — yellow text on a pure-black background — in which **every item has a colour role of its own: 94 roles in 13 sections**, from the background and the accent down to the dot of a switch that is off, the frame of a dialog and the text of a toast. FairEmail's own screens are not rewritten; the theme lays the colours you set over the app's resources as each screen opens, so layouts, icons and shapes all follow (Android 11 and later). A role you have not touched follows its foundation colour, so two taps restyle the app and ninety-two more fine-tune it.
 
 ---
 
@@ -30,7 +30,7 @@ Pick a font file and a forced weight **independently for eight roles** — a Def
 
 ## 📦 One page for everything: 白い熊 FairEmail UI
 
-A dedicated, kxkb-styled settings page — reachable by **long-pressing either toolbar hamburger**, left or right — gathers the whole fork under text-wide underlined headings separated by hairline rules: the colour picker, the font picker, and a **Kōjiki-style export/import of every settable item**. Pick an export directory once and the page always greets you with your latest export; the panel exports and imports by category (accounts and identities, rules, contacts, local emails, templates, searches, notification channels, app settings, UI customization) behind round pill buttons — Cancel left, Import and Export right — and a success flow that closes the whole chain in one tap. It replaces the stock Backup tab outright.
+A dedicated settings page — reachable by **long-pressing either toolbar hamburger**, left or right — gathers the whole fork. It is a **folding page with an index of chips on top**: one chip per section, each with its icon in a colour that says what the section is about; a tap jumps there, **a long-press drags the chip and the sections reorder to match**. Every section folds, and the page remembers what was open. The first section is the **app language**, with 日本語 and English pinned and a short list of well-translated languages with their flags. Then comes a **Kōjiki-style export/import of every settable item**: pick an export directory once and the page always greets you with your latest export; the panel exports and imports by category (accounts and identities, rules, contacts, local emails, templates, searches, notification channels, app settings, UI customization) and closes its whole chain in one tap on success. It replaces the stock Backup tab outright.
 
 A backup is **one ZIP**, `shiroikuma-fairemail_<timestamp>.zip`, and inside it the export is still **stock-format JSON that even carries the font binaries** — so an unzipped backup remains importable by the official FairEmail, and the importer takes the ZIP, an older bare-JSON export, or a stock upstream backup alike. Ticking **local emails** (off by default, since a mail store can run to gigabytes) folds the whole message store into that same single file: bodies, raw MIME where it was downloaded, and every attachment payload. Restores match by account UUID and folder name, so mail lands on accounts that already exist, and a message already present is skipped rather than duplicated.
 
@@ -84,7 +84,9 @@ Stock menus are columns of plain text, where an action looks no different from a
 
 ## 💊 Every button a pill, every icon a colour
 
-Stock dialogs end in two bare words, and stock menus show a column of icons all in one colour. Here **every dialog and push button is an outlined pill, never filled** — the confirming button thick and bold, the others thin — and a dialog that deletes something wears a **red pill** on the button that does it. **Menu icons are coloured by what the row does**: green to synchronize and connect, blue for messages, cyan for contacts, orange to copy, move and share, magenta to hide and mute, red to delete. The navigation menu follows, and all six colours are settable.
+Stock dialogs end in two bare words, and stock menus show a column of icons all in one colour. Here **every dialog and push button is an outlined pill, never filled** — the confirming button thick and bold, the others thin — and a dialog that deletes something wears a **red pill** on the button that does it. **Menu icons are coloured by what the row does**: green to synchronize and connect, blue for messages, light blue for contacts, orange to copy, move and share, rose to hide and mute, red to delete. The navigation menu follows, and all the colours are settable.
+
+The same hand reaches the rest: **switches are outlined pills with a dot**, floating buttons are rings, toasts and long-press hints are framed panels, and on the settings tabs every switch, button and dropdown label carries an icon coloured by what it does. **Every string the fork adds is translated into Japanese.**
 
 ---
 
