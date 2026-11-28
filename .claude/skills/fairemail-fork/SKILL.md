@@ -31,6 +31,11 @@ This is the personal fork of **M66B/FairEmail** (open-source Android email clien
 Newest first (short hashes). For the authoritative current list run `git log --oneline <upstream-tag>..origin/custom`.
 
 ```
+806ccbe535  Bump the fork build number to 8
+4de293d890  Custom theme: colour roles per group of screens
+e241f4d9cc  Show the long-press hint after the action of the view itself
+f07a7351de  Publish 1.2342+007: refresh changelog and README for the colour roles
+bf2cd2716b  Document the colour roles, the loader and the UI page in the fork skill
 78afea8dc6  Bump the fork build number to 7
 3557c71728  Translate every fork string into Japanese
 9b9aebf36c  Rebuild the UI page as a folding accordion with a chip index
@@ -286,7 +291,9 @@ The black-yellow theme skill was applied in full at 1.2342+002 to +007, the MIXE
 - **App language.** `SkLanguage`: the short list (33 tags, measured at 80 % or more of upstream strings), the dialog, bundled flags `drawable-nodpi/sk_flag_*.png`. It writes upstream's own `language` preference and recreates the activity; the upstream dropdown in `FragmentOptionsMisc` is filtered through `SkLanguage.keep`.
 - **Japanese.** Every translatable key of `values/*.xml` has an entry in `values-ja-rJP/`. A fork string marked `translatable="false"` hides from that comparison; only the brand name carries the mark.
 - **Menu scroll bar.** `PillMenuItemView.onAttachedToWindow` gives the menu list a 6 dp thumb in the frame colour at 70 %, 5 dp clear of the frame. A thin grey thumb and fading edges were both tried and rejected by 白い熊.
-- **Open:** roles are per theme attribute, not per single view; a view with a long-press action of its own shows no hint.
+- **Item roles per group of screens (1.2342+008).** `gen_roles.py` also scans `res/layout*` and gives each of nine groups of screens (`area_of`, by layout file name: messages, compose, accounts, setup, navigation, dialog, settings, tools, other) an attribute `skc_<area>_<attribute>` for every colour attribute its layouts use — 86 of them, so 180 roles in 22 sections. It writes `values/sk_items.xml`: the attribute declarations and two overlays, `SkItemRoles` (each attribute → its item role, whose parent is the role of the original attribute) and `SkItemAliases` (each attribute → the original attribute, for every theme but Custom). **The layouts in `src/main/res` are never edited:** the Gradle task `skItemRoles` (in `app/build.gradle`, before `preBuild`) runs `gen_roles.py --rewrite`, which copies `src/main/res` to `build/generated/sk-item-roles/res` and rewrites the layouts of the copy, and `main.res.srcDirs` points at that copy. `SkPalette.overlay(context)` applies the right overlay to the theme of the application, of every activity (twice in `ActivityBase.onCreate`, around `setTheme`) and of the contexts cached in `ApplicationEx.getThemedContext`. **A layout inflated from a theme without the overlay names an attribute that theme does not know and crashes**, so layouts another process inflates are skipped (`SKIP`: widgets, `item_widget*`, notifications, toasts); a new `RemoteViews` layout must match `SKIP`, and a new place that builds a theme from a style id must call `SkPalette.overlay`. After a rebase rerun `python3 tools/shiroikuma/gen_roles.py` and commit what it changes: upstream layouts may use an attribute in a group that did not use it before.
+- **Long-press hints** wrap the listener a view already has (read by reflection on `View.mListenerInfo`, again at every layout pass), call it first and show the hint when it returns false, as the platform does; where the reflection is refused, a view with its own listener shows no hint.
+- **Open:** roles are per group of screens and attribute, not per single view; colours inside upstream shape and selector files, and colours upstream code resolves by attribute, stay app wide.
 - **On a rebase:** `styles.xml` (the `AppThemeCustom` block), `ActivityBase`, `ApplicationEx`, `AppCompatViewInflaterEx`, `Helper`, `ToastEx`, `ActivityView` and `FragmentOptionsMisc` each carry one or two marked fork hunks. After it, compare the key sets of `values/` and `values-ja-rJP/` again: upstream adds strings every release.
 
 ## Architecture / coverage-ceiling summary
