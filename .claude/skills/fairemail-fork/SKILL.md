@@ -31,6 +31,14 @@ This is the personal fork of **M66B/FairEmail** (open-source Android email clien
 Newest first (short hashes). For the authoritative current list run `git log --oneline <upstream-tag>..origin/custom`.
 
 ```
+78afea8dc6  Bump the fork build number to 7
+3557c71728  Translate every fork string into Japanese
+9b9aebf36c  Rebuild the UI page as a folding accordion with a chip index
+b21fc906ad  Add the app language picker with a short list and flags
+468b86d873  Custom theme: outlined switches, marks, rings, hints and row icons
+9146bd9f50  Custom theme: every colour a role of its own, laid over the resources
+65f614a36d  Refresh fork skill and CLAUDE docs for the 1.2342 rebase
+13a60ccaab  Add the 1.2342+001 block to the fork changelog
 6b33ef1f0d  Reset the fork build number for the 1.2342 rebase
 5a4fc41428  Publish 1.2341+003: refresh changelog and README for the snackbar pill
 133367dad7  Bump the fork build number to 3
@@ -266,6 +274,20 @@ In the Custom theme every push button and every dialog button is an outlined pil
 - **Icon colour roles:** `MenuPills.ROLES` maps item ids to one of `customColorMenuConnect` (green), `Message` (blue), `Contact` (cyan), `Share` (orange), `Block` (magenta); destructive ids take `customColorMenuDelete` (red); anything else keeps the accent. `MenuPills.icon(context, id)` is the tint, used by `decorate` and by `PillMenuItemView` (also for icons an item brought itself and for toggle rows); `MenuPills.role(context, titleRes)` serves `AdapterNavMenu`, so the navigation menu carries the same colours. A new menu item needs a row in `ICONS` and, unless it only views or opens something, one in `ROLES`. The six roles are `CustomThemeColors.ENTRIES` rows under the section "Menu icons".
 - **Delete is its own role, not Warning:** Warning is orange here and would collide with Share, so `MenuPills.warning()` reads `customColorMenuDelete`. Warning icons and texts elsewhere stay on the Warning role.
 - **Not covered yet:** choice lists inside dialogs and the settings pages have no colour icons.
+
+### Colour roles, the loader and the UI page (settled at 1.2342+007)
+The black-yellow theme skill was applied in full at 1.2342+002 to +007, the MIXED way (白い熊, 2026-11-28): upstream layouts are not edited for colour.
+
+- **Role table, generated.** `tools/shiroikuma/gen_roles.py` holds the one table (94 roles in 13 sections; a default is a literal or `=other_key`, which makes the role follow that one until set). It writes `SkRoleTable.java`, `res/values/colors_custom.xml` (one `customColor<Key>` resource per role with its computed default, in the default `values/` ONLY — a qualified copy would beat the loader), and `strings_sk_roles.xml` in English and Japanese. **Add or change a role there and rerun it**, never by hand. `CustomThemeColors` is the store: `color(context, R.color.customColorX)`, `getEffectiveColor`, `reset`, `resetAll`, `resourceColors`, `generation()`. Preference keys stay `custom_color_<key>`.
+- **The loader.** `AppThemeCustom` in `styles.xml` points every colour attribute upstream layouts name at a role resource. `SkPalette.apply(context)` lays the effective colours over the resources with a `ResourcesLoader` (Android 11+), built through `com/google/android/material/color/SkColorLoaderBridge.java`. It is applied in `ActivityBase.attachBaseContext` before anything is inflated and in `ApplicationEx.onCreate`, whose listener bumps the generation on a role or theme change. Below Android 11 `ColorOverrideContextWrapper` still serves code; from 11 on it is NOT installed, because a `Resources` made by the deprecated constructor has the system class loader and cannot load the classes named in `drawable-v30`. **Effect to remember:** stored colours that never took effect before (anything read at inflation) take effect now.
+- **Shapes named by class.** `drawable-v30/custom_{dialog,popup,button}_background.xml` are `<drawable class="eu.faircode.email.SkPanels$…"/>` stubs with no colour; `SkPanels` draws them from roles. Each `inflate` MUST call `super.inflate` first: that sets the density of the shape, without which a cached copy scales every measure up once more (frames three times as thick, seen in +003). The classes are kept by `proguard-rules.pro`. `drawable/` holds the XML shapes for Android 6 to 10.
+- **Widgets, one hook.** `AppCompatViewInflaterEx` creates `SwitchCompat` and `FloatingActionButton` itself under the Custom theme and overrides `createCheckBox` / `createRadioButton`; `SkWidgets` styles them (outlined switch with a `LayerDrawable` dot, selection marks, ring), gives switch rows, labelled buttons and dropdown labels an icon by id-name keyword (`ROW_ICONS`), and `SkWidgets.watch(activity)` (from `ActivityBase.onCreate`) replaces platform tooltips with a popup in the toast roles. Widgets made in code do not pass the inflater: style them by hand (`FragmentOptionsUi.dress`, `sw`, `check`).
+- **The UI page.** `FragmentOptionsUi.buildPage` lists sections; `SkPage` is the machinery: chip index (`Flow`, live drag reorder), folding sections built lazily, `pill`, `swatch`, `note`, `ruled`. Order and fold state are `sk_ui_section_order` / `sk_ui_sections_open` in the default preferences and are UI keys of the export. The page falls back to the theme text colour when the theme is not Custom.
+- **App language.** `SkLanguage`: the short list (33 tags, measured at 80 % or more of upstream strings), the dialog, bundled flags `drawable-nodpi/sk_flag_*.png`. It writes upstream's own `language` preference and recreates the activity; the upstream dropdown in `FragmentOptionsMisc` is filtered through `SkLanguage.keep`.
+- **Japanese.** Every translatable key of `values/*.xml` has an entry in `values-ja-rJP/`. A fork string marked `translatable="false"` hides from that comparison; only the brand name carries the mark.
+- **Menu scroll bar.** `PillMenuItemView.onAttachedToWindow` gives the menu list a 6 dp thumb in the frame colour at 70 %, 5 dp clear of the frame. A thin grey thumb and fading edges were both tried and rejected by 白い熊.
+- **Open:** roles are per theme attribute, not per single view; a view with a long-press action of its own shows no hint.
+- **On a rebase:** `styles.xml` (the `AppThemeCustom` block), `ActivityBase`, `ApplicationEx`, `AppCompatViewInflaterEx`, `Helper`, `ToastEx`, `ActivityView` and `FragmentOptionsMisc` each carry one or two marked fork hunks. After it, compare the key sets of `values/` and `values-ja-rJP/` again: upstream adds strings every release.
 
 ## Architecture / coverage-ceiling summary
 
