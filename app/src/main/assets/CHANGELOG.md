@@ -2,6 +2,22 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. The full upstream FairEmail changelog follows below the divider.
 
+### 1.2342+007 — on FairEmail 1.2342
+
+* **Every colour is a role of its own, and a colour you set now reaches the whole app.** The Custom theme had 34 colour roles, and many settings never showed: whatever a screen reads while it is being built ignored them. There are now **94 roles in 13 sections** — Foundation, Buttons, Text, Bars, Dialogs, Switches, Lists, Menus, Check boxes and radio buttons, Text fields, Status marks, Toasts and hints, This page — and the theme lays the colours you set over the app's resources, so layouts, icons and shapes all follow. A role you have not set follows its foundation colour. This needs Android 11 or later; older systems show the defaults. **A colour set in an earlier build that never took effect will take effect now**
+* **The UI page is a folding page with an index.** Under an **App settings** pill stands a wrapping index of small chips, one per section, each with its icon in one of seven colours by what the section is about. A tap on a chip opens its section and scrolls to it; **a long-press drags the chip**, the chips reorder under the finger and the sections follow. Every section folds and starts folded; the order and what is open are remembered and travel in the export. Each colour is a row with a swatch and a ↺ while it is set. **Maintenance** resets the section order or all colours
+* **App language, with a short list and flags.** The first section of the page opens a picker with 日本語 and English pinned on top and, in a box below, the system default and the **31 other languages that are at least four fifths translated**, each with its flag, country and tag — instead of some seventy locales. The dropdown on the Miscellaneous tab offers the same list
+* **The whole fork is in Japanese.** Until now nearly every string the fork had added was shown in English under a Japanese app. All of them are translated, as are 21 strings of FairEmail itself that had no Japanese text
+* **Switches are outlined pills with a dot**, never filled: bright with the dot at the right when on, dim with the dot at the left when off. Check boxes and radio buttons keep their shape, in colours of their own
+* **Floating buttons are rings** on the background colour instead of filled discs
+* **Icons on the settings tabs.** Every switch, every button and the label of every dropdown carries an icon coloured by what the row does. The icon is picked from the name of the row, so some rows show a general one
+* **Toasts, the Undo bar and long-press hints** are framed panels in the theme, with colours of their own; the platform's grey hint is replaced
+* Dialog title, dialog text, dialog list entries and dialog buttons have roles of their own, and so have the label, the row frame and the divider of a popup menu
+* The scroll bar of a long popup menu stands clear of the menu's frame and is slightly fainter, instead of merging with the frame into one thick border
+* **Changed defaults:** the floating button (was filled amber), the encrypted, verified and accept marks (now a heavy green), and four menu icon colours — connect a heavy green, message a heavy blue, contact a light blue, block a rose. Colours you set yourself are kept
+* The descriptions that stood under each colour of the old picker are gone; the rows carry their labels only
+* Builds +002 to +006 were test builds of this work and were not released
+
 ### 1.2342+001 — on FairEmail 1.2342
 
 * Rebased the fork onto upstream FairEmail 1.2342, 37 commits. It **fixes S/MIME encrypt-only**, fixes searching on Xiaomi HyperOS 4, and **hardens security**: private files and content can no longer be shared out of the app, AMP messages lose dangerous elements and attributes, the nesting depth of multipart messages is checked, and the Android system backup must be encrypted. It also improves the extraction of inline PGP, fixes two memory leaks, deletes only the calendar files the app made itself, and updates Jsoup to 1.24.1, AndroidX, the Public Suffix List and the translations
