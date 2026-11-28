@@ -46,6 +46,8 @@ class Pills {
             new int[]{}
     };
 
+    private static final int SNACKBAR_INSET_DP = 9;
+
     static void apply(Button button) {
         Context context = button.getContext();
         if (!CustomThemeColors.isCustomTheme(context))
@@ -65,7 +67,23 @@ class Pills {
         if (button instanceof AppCompatButton)
             ((AppCompatButton) button).setSupportBackgroundTintList(null);
 
+        if (id == com.google.android.material.R.id.snackbar_action) {
+            snackbar(button, accent);
+            return;
+        }
+
         style(button, accent, main, dialog);
+    }
+
+    // The action of a snackbar is as tall as the snackbar itself, so a pill
+    // drawn edge to edge is nearly a circle that touches the snackbar frame.
+    // Draw it flat instead: inset above and below, with room beside the text.
+    private static void snackbar(Button button, int accent) {
+        float density = button.getContext().getResources().getDisplayMetrics().density;
+        int v = Math.round(SNACKBAR_INSET_DP * density);
+        int pad = Math.round(18 * density);
+        button.setBackground(new InsetDrawable(drawable(button.getContext(), accent, false), 0, v, 0, v));
+        button.setPadding(pad, button.getPaddingTop(), pad, button.getPaddingBottom());
     }
 
     // Marks a shown dialog as one that deletes, discards or resets: its
