@@ -2,6 +2,11 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. The full upstream FairEmail changelog follows below the divider.
 
+### 1.2343+001 — on FairEmail 1.2343
+
+* Rebased the fork onto upstream FairEmail 1.2343, 9 commits. It **fixes an extra blank line after a block quote**, **disables OAuth for Fastmail** because it is unstable, and updates the Public Suffix List. The option to check sender names is now off by default in the Play Store version only; this build keeps it on
+* All fork features are carried over unchanged. No toolchain change
+
 ### 1.2342+008 — on FairEmail 1.2342
 
 * **Each group of screens has colours of its own.** Until now a colour such as the warning colour or the primary text was one setting for the whole app. The app is now divided into nine groups of screens — messages, writing a message, accounts and folders, set-up, main window and navigation, dialogs, settings, rules / templates / contacts / logs, and everything else — and every colour a group uses is a role of its own: **86 new roles, 180 in all**. They are on the UI page as nine sections named “Screens: …”. Each follows its app-wide colour until you set it, so nothing changes by itself, and the other themes of FairEmail look as before
