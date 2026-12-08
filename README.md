@@ -10,7 +10,7 @@ A fork of [FairEmail](https://github.com/M66B/FairEmail) with **major additions*
 
 Installs **side-by-side** with the official FairEmail (app id `shiroikuma.fairemail`).
 
-**📥 Latest release: [`1.2343+001`](https://github.com/ShiroiKuma0/fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/fairemail/releases)
+**📥 Latest release: [`1.2343+001`](https://github.com/ShiroiKuma0/shiroikuma-fairemail/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-fairemail/releases)
 
 </div>
 
@@ -103,7 +103,7 @@ A fork of [FairEmail](https://github.com/M66B/FairEmail) by M66B (app id `shiroi
 ## Building
 
 ```bash
-git clone https://github.com/ShiroiKuma0/fairemail.git
+git clone https://github.com/ShiroiKuma0/shiroikuma-fairemail.git
 cd fairemail
 git checkout custom
 
