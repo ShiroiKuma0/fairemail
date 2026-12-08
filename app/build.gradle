@@ -4,13 +4,14 @@ plugins {
 }
 
 def getVersionCode = { -> return 2343 }
-// Fork build number layered on top of the current upstream version. Reset to 1
-// on every upstream rebase, bump by 1 on every subsequent local build. It is
-// folded into versionCode as getVersionCode() * 10000 + fork (e.g. 2318 -> 1 ->
-// 23180001) and rendered in versionName as "<upstream>+<fork>", where the fork
-// number is zero padded to three digits (e.g. 1.2318+001) so that build lists
-// and APK file names sort in build order rather than lexically.
-def getForkBuild = { -> return 1 }
+// Fork build counter and version code, both plain numbers in gradle.properties.
+// BUILD_NUMBER restarts at 0 on every new upstream base and rises by one with
+// every build; it is rendered in versionName as "<upstream>+<NNN>", zero padded
+// to three digits (e.g. 1.2343+002) so that build lists sort in build order.
+// FORK_VERSION_CODE rises by one with every build and is never reset or
+// computed. tools/shiroikuma/build.sh raises both.
+def getForkBuild = { -> return Integer.parseInt(project.property("BUILD_NUMBER").toString()) }
+def getForkVersionCode = { -> return Integer.parseInt(project.property("FORK_VERSION_CODE").toString()) }
 def getRevision = { -> return "a" }
 def getReleaseName = { -> return "Elopteryx" }
 // https://en.wikipedia.org/wiki/List_of_dinosaur_genera
@@ -49,7 +50,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 37
         //targetSdkPreview "VanillaIceCream"
-        versionCode getVersionCode() * 10000 + getForkBuild()
+        versionCode getForkVersionCode()
         versionName "1." + getVersionCode() + "+" + String.format("%03d", getForkBuild())
 
         manifestPlaceholders = [namespace: applicationId.replace('.debug', '')]
