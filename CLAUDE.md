@@ -1,47 +1,117 @@
 # CLAUDE.md — shiroikuma.fairemail fork
 
-This is the user's personal fork of M66B's FairEmail Android email client, customised and sideloaded as `shiroikuma.fairemail` on a Huawei Mate XT. The working branch is `custom`, rebased onto upstream release tags. Deep project knowledge — full commit stack, build pipeline, feature inventory, architecture/coverage notes, process lessons — lives in `.claude/skills/fairemail-fork/SKILL.md`. That skill auto-loads on any task touching this fork; read it before non-trivial work.
+白い熊’s personal fork of M66B’s FairEmail, an Android e-mail client, built as `shiroikuma.fairemail` with the label “白い熊 FairEmail” (github flavour) and sideloaded on a Huawei Mate XT. The Java namespace stays `eu.faircode.email`. The work branch is `custom`, rebased onto upstream release tags.
 
-## Working conventions (always)
+Sync, commit and release are the global skills “up”, “c”, “p” with the sheet `~/.claude/skills/up/repos/shiroikuma-fairemail.md`.
+
+## Working conventions
 
 1. **One feature = one commit.** No bundled changes. Commit messages are prose, ~72-col wrap, no apostrophes (rephrase to avoid them). Describe problem → root cause → mechanism.
-2. **"Push." gates push.** Make changes, build, deploy, let the user verify on device. Commit + `git push origin custom` ONLY after the user says "Push." Never auto-push.
-3. **Build verification is non-negotiable** before telling the user the APK is ready:
-   - `./gradlew clean` whenever res/, strings, new files, or SDK changed.
-   - Confirm APK mtime is current after `assembleGithubRelease` — incremental Gradle can silently no-op.
-   - Run the integrity probe: `unzip -p "$build_apk" resources.arsc | strings | grep -c "<new-string-or-id>"` returns `> 0`.
-   - On any compile error, paste the `error:` or `エラー:` lines and fix at root, do not rerun blindly.
-4. **Deploy hygiene**: copy to `~/tmp/shiroikuma-fairemail_<versionName>_arm64-v8a.apk` (versionName = `1.<upstream>+<fork>` with the fork number zero padded to three digits, e.g. `1.2343+001`) AND `adb push` to `/sdcard/tmp/`. **Never delete old APKs on the device** — leave every prior `/sdcard/tmp/shiroikuma-fairemail_*.apk` in place; the version in the filename keeps them apart, and the build-side mtime + integrity probe already guard against shipping a stale build.
-5. **Verify the push actually landed before starting the next feature**: `git fetch origin && git log --oneline -1` and confirm the new hash/subject. Building on a base that did not land has caused real damage in this project (see lessons in the fork skill).
-6. **Compile-check before claiming success**: when editing Java, every newly-referenced type needs an `import` in the file. Verify with `grep "import .*\.<Symbol>;" <file>` if unsure. Trust the compiler over assumptions.
+2. **Build with `tools/shiroikuma/build.sh [probe-string]`.** It raises `BUILD_NUMBER` and `FORK_VERSION_CODE` in `gradle.properties`, runs the clean signed release build, stops on any `error:` / `エラー:` line, a stale APK, a wrong badging or a probe string missing from `resources.arsc`, and copies the APK to `~/tmp/shiroikuma-fairemail_<version>_arm64-v8a.apk`. Pass a resource name the change added as the probe; for a Java-only change the version check in the badging is the proof. On a compile error, fix at the root, do not rerun blindly.
+3. **Compile-check before claiming success**: when editing Java, every newly-referenced type needs an `import` in the file. Verify with `grep "import .*\.<Symbol>;" <file>` if unsure. Trust the compiler over assumptions.
 
-## Build essentials
-
-```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-export ANDROID_HOME=$HOME/android-sdk ANDROID_SDK_ROOT=$HOME/android-sdk   # not set in non-interactive shells
-./gradlew --stop                       # after gradle.properties / SDK changes
-./gradlew clean                         # after res/strings/new files/SDK changes
-./gradlew :app:assembleGithubRelease
-```
-
-Output APK: `app/build/outputs/apk/github/release/FairEmail-v<tag>a-github-release.apk`.
-
-**Versioning**: before each build, set the fork build number in `app/build.gradle` (`getForkBuild`): bump it +1 on every local build, and reset it to **1** right after an upstream rebase. That yields versionName `1.<upstream>+<fork>` with the fork number zero padded to three digits (e.g. `1.2343+001`) and versionCode `<upstream> * 10000 + <fork>` (e.g. `23430001`). The padding is cosmetic and lives only in the versionName, so build lists and APK file names sort in build order; the versionCode arithmetic is unchanged. Leave `getVersionCode()` returning the bare upstream code. See the fork skill for the full rationale.
-
-Keystore at `~/.android-keystores/fairemail-custom.jks` (alias `fairemail`). Password is **not** stored in this repo — keep it in `~/.gradle/gradle.properties` or an env var (`KEYSTORE_PASS`), never in a tracked file. If signing config is broken, ask the user rather than guessing.
+Signing: keystore `~/.android-keystores/fairemail-custom.jks`, alias `fairemail`; the build reads the passwords from the gitignored `keystore.properties`. If signing is broken, ask 白い熊 rather than guessing.
 
 ## Don't
 
-- Don't reformat unrelated code or "fix" upstream style.
-- Don't touch the unconditional Pro unlock in the github `ActivityBilling` — `isPro()` returns `true` on purpose; the comment at the site explains. (The older salt pin to `"eu.faircode.email"` is gone: the unlock superseded it, so `getResponse()` is back to the upstream line and the challenge code no longer gates anything. Do not "restore" the pin on a rebase.)
-- Don't suggest reverting the namespace fix or the `applicationId` to upstream values.
-- Don't commit `.android-keystores/`, build outputs, `.gradle/`, `local.properties`, or anything in `~/tmp/`.
+- Don’t reformat unrelated code or “fix” upstream style.
+- Don’t touch the unconditional Pro unlock in the github `ActivityBilling` — `isPro()` returns `true` on purpose; the comment at the site explains. The older salt pin to `"eu.faircode.email"` is gone: the unlock superseded it, so `getResponse()` is back to the upstream line and the challenge code no longer gates anything. Do not “restore” the pin on a rebase.
+- Don’t suggest reverting the namespace or the `applicationId` to upstream values.
+- Don’t commit `.android-keystores/`, `keystore.properties`, build outputs, `.gradle/`, `local.properties`, or anything in `~/tmp/`.
 
-## When in doubt
+## Fork code notes
 
-Read `.claude/skills/fairemail-fork/SKILL.md` — it has the full commit stack with hashes, the upstream rebase procedure, the feature-by-feature architecture, the coverage ceilings (the `Resources` wrapper limitations, the no-text-float reasoning, the `subject_top` view-ID swap), and the process lessons that earned themselves the hard way.
+What each fork layer does and where it hooks in. Read the part you touch before non-trivial work.
+
+### Custom theme colours (commits b08a51e … c4abb89, e01671a, 43cb1f5)
+User-customisable colour picker in Display settings, **28 roles across 7 sections** (Backgrounds, Text, Icons, Message list accents, Decorations and accents, Status indicators, Highlights). Data-driven from `CustomThemeColors.ENTRIES`; `FragmentOptionsDisplay.populateCustomColorPicker()` walks the table. Adding a role is a 4-place edit: `colors_custom.xml` resource, an `ENTRIES` row, 2 strings, and `AppThemeCustom`/`actionBarStyleCustom` routing.
+
+**Coverage ceiling (important):** colours are resolved through a `ColorOverrideResources extends Resources` wrapper installed per-Activity. It catches `getColor` and drawable-XML paths but NOT layout-XML `?attr/...` backgrounds nor inflation-time `linkTextColor`/widget-tint reads, because `TypedArray.getDrawable`/`getColorStateList` call package-private `Resources.loadDrawable`/`loadColorStateList` directly. The systemic fix would need a `LayoutInflater.Factory2`; deferred. The **targeted workaround pattern** for any widget whose colour/font is read at inflation: reapply it programmatically at bind time using an override-aware value (e.g. `tvBody.setLinkTextColor(...)` in commit 43cb1f5, body links).
+
+**Gotcha:** `setTextAppearance(R.style.TextAppearance_AppCompat_*)` does NOT compile (symbols not in the project R class) — use `setTextSize` + `setTypeface` instead when building picker UI programmatically.
+
+
+### Gradle configuration cache (commit 55c057c)
+`org.gradle.configuration-cache=true` in `gradle.properties`. Read at daemon startup, so run `./gradlew --stop` after changing it. If a future task is incompatible, soften with `org.gradle.configuration-cache.problems=warn`.
+
+### Custom font + weight — single, then per-role (commits dc827b2, 2be8fe0, a978594)
+`CustomFont.java` is the core. **Role-based** across **8 roles in 4 sections**: Default (the fallback/cascade source) plus Message list (sender, subject, preview), Message view when reading (subject, sender, body), and App chrome (top bar title). General-UI beyond the top bar needs a `LayoutInflater.Factory2` hook and is deferred.
+
+- **Font cascade:** a role with an empty font pref falls back to the Default role's font; if Default is also empty, no override.
+- **Weight is independent per role, no cascade:** 0 = the typeface's natural weight, slider 1–9 = forced CSS weight 100–900 via `Typeface.create(tf, weight, italic)` (API 28+). Bold from the unread state maps to a +300 weight boost (capped 900) so unread rows stay heavier.
+- **Pref keys:** Default keeps the legacy bare names (`custom_font_path`, `custom_font_name`, `custom_font_weight`) so existing picks survive; other roles use `_<role>` suffixes. Per-role file slots under `filesDir/custom_fonts/<role>.ttf` (Default = `picked.ttf`).
+- **Picker UI:** built programmatically in `FragmentOptionsDisplay.populateCustomFontPicker()` from `CustomFont.ENTRIES`, one shared `ActivityResultLauncher` dispatched by a `pendingFontRole`.
+- **Migration:** `CustomFont.migrateLegacyWeightIfNeeded()` (called in `ApplicationEx.onCreate`, idempotent via `custom_font_migrated_v2`) copies the old single global weight to each non-Default role so "bold everywhere" survives the refactor.
+- **Apply convention:** `CustomFont.apply(ctx, view, role)` is called at the **bind site, AFTER** the existing `setTypeface` calls, so it preserves the italic/bold style flags those set. Bind sites in `AdapterMessage`: `tvFrom`→LIST_SENDER, `tvSubject`→LIST_SUBJECT, `tvPreview`→LIST_PREVIEW, `tvFromEx`→VIEW_SENDER, `tvSubjectEx`→VIEW_SUBJECT, `tvBody`→VIEW_BODY. `ActivityBase.onResume()` walks the `R.id.toolbar` TextView children for TOP_BAR (after `visible=true`).
+
+### Folded two-line subject (commit aa80647)
+Display toggle `subject_lines_narrow` (off by default, in Display options next to "Show subject above sender", in the reset list). When ON and the screen is narrow, the compact message-list subject uses two lines with the date at the end of line 2, instead of clipping to one line in folded-portrait.
+
+- **Narrow detection:** `configuration.screenWidthDp < 500` (constant `FOLDED_WIDTH_DP`). Isolates Mate XT folded-portrait (~366 dp) from all wider states. `ActivityView` has no `configChanges`, so it RECREATES on fold → holders rebuilt → width re-evaluated; no recycle-time reset needed.
+- **Why measurement is required:** a single TextView is a rectangle — it cannot render line 1 at full width while line 2 stops short for a bottom-right date (Android has no text float). So the break is computed at bind time. Constructor: subject laid out full width (`endToStart = R.id.ibFlagged`), maxLines=2; date (`tvTime`) and size (`tvSize`) anchored to the subject's bottom via `anchorToSubjectBottom()` (bottom_toBottom = subject, top constraints UNSET) so they ride to the end of the last subject line.
+- **The split** (`AdapterMessage.applyTwoLineSubject()`, in `tvSubject.post(...)` so width/Layout are valid): short/medium subject that fits on one line stays one line (truncated only to clear the date); a long subject keeps line 1 exactly as the full-width Layout wrapped it (`layout.getLineEnd(0)`) and re-flows the remainder onto line 2, ellipsized to `width − dateWidth − gap`. Idempotent and recycle-safe: the runnable acts only while the view still shows the original un-split text (`TextUtils.equals`).
+- **Known minor:** the split lands one frame after bind, so a fast scroll may show the pre-split layout for a frame. Move to `OnPreDrawListener` if it ever bothers the user.
+
+
+### App label and update check (github `strings.xml`, `ActivityView`)
+- **App label:** github flavor `app_name` = `白い熊 FairEmail` in `app/src/github/res/values/strings.xml`. Only the github flavor is renamed; `app/src/main` keeps `FairEmail`.
+- **Update-check robustness (`ActivityView`):** the github update checker compares `Double.parseDouble(info.tag_name)` against `Double.parseDouble(BuildConfig.VERSION_NAME)`. `1.2343+002` is not a parseable double, so the comparison strips the `+<fork>` suffix before parsing (the strip cuts at the `+`, so it is agnostic to the padding width); otherwise every check would log an exception and falsely report an update to M66B’s upstream build.
+- **Version numbers** live in `gradle.properties` (`BUILD_NUMBER`, `FORK_VERSION_CODE`); `getVersionCode()` in `app/build.gradle` keeps returning the bare upstream code because it feeds `archivesName`, the changelog rename, the F-Droid signature paths and `build_uuid`.
+
+### Changelog (`CHANGELOG-shiroikuma.md`, the `skChangelog` task)
+The fork history is `CHANGELOG-shiroikuma.md`; upstream’s `CHANGELOG.md`, its asset twin and `metadata/en-US/changelogs/` keep upstream’s text. The `skChangelog` task joins the two into a generated `CHANGELOG.md` asset of the github flavour (`build/generated/sk-changelog`), which overrides the one of main, so the in-app Changelog screen shows the fork history above FairEmail’s.
+
+### Pill menus (`PillMenuItemView`, `MenuPills`, two overridden AppCompat layouts)
+In the Custom theme every popup menu row follows the menu rule of the global `black-yellow-theme` skill: action rows are full-width outlined pills with an icon and a chevron when they open something, destructive ones take the Delete role (red; see the next section), checkable rows are plain 36 dp lines with an outlined switch, group dividers are a visible darker-accent line, and a menu taller than the room below its anchor is shown shifted up instead of scrolling. Outside the Custom theme the row view behaves like its superclass.
+
+- **Mechanism:** `app/src/main/res/layout/abc_popup_menu_item_layout.xml` and `abc_cascading_menu_item_layout.xml` are verbatim copies of the AppCompat layouts of the same name with only the root swapped for `eu.faircode.email.PillMenuItemView` (a `ListMenuItemView` subclass). An app layout overrides a library layout of the same name, so every popup menu, submenu and the toolbar overflow picks it up with no call-site change.
+- **On an AppCompat upgrade** (`appcompat_version` in `app/build.gradle`, 1.8.0 when this was written): diff both copies against the new library layouts in the Gradle cache and re-apply the root swap. The view also depends on the library ids `content`, `title`, `submenuarrow`, `group_divider` and `icon`, and on the checkbox being a `CheckBox` child of `content`.
+- **Tables:** `MenuPills` maps item ids to an icon, to "opens something" and to "destructive". Menus built in code use the title string id as the item id; menu resources use their own `R.id`. A new menu item needs a row there, or it shows as a pill with an empty icon slot. `MenuPills.decorate` is called from `PopupMenuLifecycle.show()`/`showWithIcons()` and from `ActivityBase.onPreparePanel`; it skips menus whose titles carry `ImageSpan` icons (`insertIcons`) and items that sit on the toolbar.
+- **Tall menus:** `MenuPills.verticalOffset` estimates the menu height from its rows; when it does not fit below the anchor, `PopupMenuLifecycle.show()` shows the menu through its own `MenuPopupHelper` with that offset (and dismisses it in `dismiss()`). If row heights change (`TOGGLE_HEIGHT_DP`, `PILL_MARGIN_DP`), the estimate follows because it reads the same constants.
+
+### Pill buttons and icon colour roles (`Pills`, `AppCompatViewInflaterEx.createButton`, `MenuPills` roles)
+In the Custom theme every push button and every dialog button is an outlined pill, never filled, and every menu icon is coloured by what its row does. Settled at 1.2338+011.
+
+- **Buttons, one hook:** `AppCompatViewInflaterEx` (upstream's own inflater, wired as `viewInflaterClass` in both base themes) overrides `createButton` and hands each inflated `Button` to `Pills.apply`. That covers every layout and, because an AlertDialog inflates its button bar through the same inflater, every dialog, with no call-site change. `android.R.id.button1` is the main pill (3 dp, bold); `button2`, `button3` and every layout button are regular (1.25 dp). The pill is built in code from the Accent role, so it follows the colour overrides, which an XML drawable cannot (the `Resources` wrapper does not reach colours inside drawable XML). Dialog buttons get the pill inside an inset (4 dp sideways, 5 dp above and below) because the button bar puts them edge to edge. `custom_button_background.xml` is the same regular pill as a fallback for classes the inflater does not create (`ToggleButton`, custom button subclasses); it does not follow overrides.
+- **On a rebase:** the `createButton` override is one hunk at the end of an upstream file; if upstream adds its own `createButton`, merge the `Pills.apply` call into it.
+- **Destructive dialogs:** `Pills.destructive(dialog)` redraws the positive button of a shown dialog in the Delete role (red frame and text, still unfilled). The rule is: a dialog that carries the warning mark. `FragmentDialogAsk.onStart` calls it whenever the caller set the `warning` argument (14 call sites: empty trash and spam, delete folder, account, identity, rule, template, permanent message deletes, discard draft); `FragmentDialogContactDelete.onStart` calls it; and five `new AlertDialog.Builder(...).setIcon(R.drawable.twotone_warning_24)...show()` chains are wrapped in it (`AdapterIdentity`, `AdapterAccount`, `AdapterFolder` expunge, `FragmentMessages` expunge, `FragmentDialogJunk` clear). A new destructive confirmation should set `warning` on `FragmentDialogAsk` or wrap its `show()`. The cloud sync "invalid" notice in `FragmentOptionsBackup` shows the warning icon but deletes nothing, so it is deliberately left out.
+- **Icon colour roles:** `MenuPills.ROLES` maps item ids to one of `customColorMenuConnect` (green), `Message` (blue), `Contact` (cyan), `Share` (orange), `Block` (magenta); destructive ids take `customColorMenuDelete` (red); anything else keeps the accent. `MenuPills.icon(context, id)` is the tint, used by `decorate` and by `PillMenuItemView` (also for icons an item brought itself and for toggle rows); `MenuPills.role(context, titleRes)` serves `AdapterNavMenu`, so the navigation menu carries the same colours. A new menu item needs a row in `ICONS` and, unless it only views or opens something, one in `ROLES`. The six roles are `CustomThemeColors.ENTRIES` rows under the section "Menu icons".
+- **Delete is its own role, not Warning:** Warning is orange here and would collide with Share, so `MenuPills.warning()` reads `customColorMenuDelete`. Warning icons and texts elsewhere stay on the Warning role.
+- **Not covered yet:** choice lists inside dialogs and the settings pages have no colour icons.
+
+### Colour roles, the loader and the UI page (settled at 1.2342+007)
+The black-yellow theme skill was applied in full at 1.2342+002 to +007, the MIXED way (白い熊, 2026-11-28): upstream layouts are not edited for colour.
+
+- **Role table, generated.** `tools/shiroikuma/gen_roles.py` holds the one table (94 roles in 13 sections; a default is a literal or `=other_key`, which makes the role follow that one until set). It writes `SkRoleTable.java`, `res/values/colors_custom.xml` (one `customColor<Key>` resource per role with its computed default, in the default `values/` ONLY — a qualified copy would beat the loader), and `strings_sk_roles.xml` in English and Japanese. **Add or change a role there and rerun it**, never by hand. `CustomThemeColors` is the store: `color(context, R.color.customColorX)`, `getEffectiveColor`, `reset`, `resetAll`, `resourceColors`, `generation()`. Preference keys stay `custom_color_<key>`.
+- **The loader.** `AppThemeCustom` in `styles.xml` points every colour attribute upstream layouts name at a role resource. `SkPalette.apply(context)` lays the effective colours over the resources with a `ResourcesLoader` (Android 11+), built through `com/google/android/material/color/SkColorLoaderBridge.java`. It is applied in `ActivityBase.attachBaseContext` before anything is inflated and in `ApplicationEx.onCreate`, whose listener bumps the generation on a role or theme change. Below Android 11 `ColorOverrideContextWrapper` still serves code; from 11 on it is NOT installed, because a `Resources` made by the deprecated constructor has the system class loader and cannot load the classes named in `drawable-v30`. **Effect to remember:** stored colours that never took effect before (anything read at inflation) take effect now.
+- **Shapes named by class.** `drawable-v30/custom_{dialog,popup,button}_background.xml` are `<drawable class="eu.faircode.email.SkPanels$…"/>` stubs with no colour; `SkPanels` draws them from roles. Each `inflate` MUST call `super.inflate` first: that sets the density of the shape, without which a cached copy scales every measure up once more (frames three times as thick, seen in +003). The classes are kept by `proguard-rules.pro`. `drawable/` holds the XML shapes for Android 6 to 10.
+- **Widgets, one hook.** `AppCompatViewInflaterEx` creates `SwitchCompat` and `FloatingActionButton` itself under the Custom theme and overrides `createCheckBox` / `createRadioButton`; `SkWidgets` styles them (outlined switch with a `LayerDrawable` dot, selection marks, ring), gives switch rows, labelled buttons and dropdown labels an icon by id-name keyword (`ROW_ICONS`), and `SkWidgets.watch(activity)` (from `ActivityBase.onCreate`) replaces platform tooltips with a popup in the toast roles. Widgets made in code do not pass the inflater: style them by hand (`FragmentOptionsUi.dress`, `sw`, `check`).
+- **The UI page.** `FragmentOptionsUi.buildPage` lists sections; `SkPage` is the machinery: chip index (`Flow`, live drag reorder), folding sections built lazily, `pill`, `swatch`, `note`, `ruled`. Order and fold state are `sk_ui_section_order` / `sk_ui_sections_open` in the default preferences and are UI keys of the export. The page falls back to the theme text colour when the theme is not Custom.
+- **App language.** `SkLanguage`: the short list (33 tags, measured at 80 % or more of upstream strings), the dialog, bundled flags `drawable-nodpi/sk_flag_*.png`. It writes upstream's own `language` preference and recreates the activity; the upstream dropdown in `FragmentOptionsMisc` is filtered through `SkLanguage.keep`.
+- **Japanese.** Every translatable key of `values/*.xml` has an entry in `values-ja-rJP/`. A fork string marked `translatable="false"` hides from that comparison; only the brand name carries the mark.
+- **Menu scroll bar.** `PillMenuItemView.onAttachedToWindow` gives the menu list a 6 dp thumb in the frame colour at 70 %, 5 dp clear of the frame. A thin grey thumb and fading edges were both tried and rejected by 白い熊.
+- **Item roles per group of screens (1.2342+008).** `gen_roles.py` also scans `res/layout*` and gives each of nine groups of screens (`area_of`, by layout file name: messages, compose, accounts, setup, navigation, dialog, settings, tools, other) an attribute `skc_<area>_<attribute>` for every colour attribute its layouts use — 86 of them, so 180 roles in 22 sections. It writes `values/sk_items.xml`: the attribute declarations and two overlays, `SkItemRoles` (each attribute → its item role, whose parent is the role of the original attribute) and `SkItemAliases` (each attribute → the original attribute, for every theme but Custom). **The layouts in `src/main/res` are never edited:** the Gradle task `skItemRoles` (in `app/build.gradle`, before `preBuild`) runs `gen_roles.py --rewrite`, which copies `src/main/res` to `build/generated/sk-item-roles/res` and rewrites the layouts of the copy, and `main.res.srcDirs` points at that copy. `SkPalette.overlay(context)` applies the right overlay to the theme of the application, of every activity (twice in `ActivityBase.onCreate`, around `setTheme`) and of the contexts cached in `ApplicationEx.getThemedContext`. **A layout inflated from a theme without the overlay names an attribute that theme does not know and crashes**, so layouts another process inflates are skipped (`SKIP`: widgets, `item_widget*`, notifications, toasts); a new `RemoteViews` layout must match `SKIP`, and a new place that builds a theme from a style id must call `SkPalette.overlay`. After a rebase rerun `python3 tools/shiroikuma/gen_roles.py` and commit what it changes: upstream layouts may use an attribute in a group that did not use it before.
+- **Long-press hints** wrap the listener a view already has (read by reflection on `View.mListenerInfo`, again at every layout pass), call it first and show the hint when it returns false, as the platform does; where the reflection is refused, a view with its own listener shows no hint.
+- **Open:** roles are per group of screens and attribute, not per single view; colours inside upstream shape and selector files, and colours upstream code resolves by attribute, stay app wide.
+- **On a rebase:** `styles.xml` (the `AppThemeCustom` block), `ActivityBase`, `ApplicationEx`, `AppCompatViewInflaterEx`, `Helper`, `ToastEx`, `ActivityView` and `FragmentOptionsMisc` each carry one or two marked fork hunks. After it, compare the key sets of `values/` and `values-ja-rJP/` again: upstream adds strings every release.
+
+## Architecture / coverage-ceiling summary
+
+- **Inflation-time reads are unreachable** by the `Resources` wrapper (colours) and by simple constructor setup (fonts): `?attr` layout backgrounds, `linkTextColor`, widget tints, and general-UI typefaces. The clean systemic fix for all of them is a `LayoutInflater.Factory2`; until then use the **bind-time reapply** workaround per widget.
+- **`subject_top` swaps the view IDs**: the adapter's `tvSubject` field always holds the subject text but points to `R.id.tvFrom` (when `subject_top`) or `R.id.tvSubject`. The `tvFrom` field holds the sender. Date is `tvTime`, default-aligned to `R.id.tvFrom`. Any message-row layout work must account for this swap.
+
+
+## Open / deferred
+
+- **General-UI fonts** (menus, settings, dialogs, AlertDialogs). Needs `LayoutInflater.Factory2`. Would also knock out the colour inflation-time coverage ceiling in one go (the two problems share the same fix).
+- **Subject-split flash on fast scroll** in folded two-line mode. Move from `tvSubject.post(...)` to `OnPreDrawListener` to render the split before the first paint instead of one frame after.
+
+## Code lessons
+
+1. **SAF / ActivityResult callbacks fire inside `super.onResume()`** before `ActivityBase` sets `visible=true`. Saving a pref there triggers `onSharedPreferenceChanged` synchronously, which calls `finish()` and skips the relaunch because `visible` is still false — the app appears to vanish. Defer any pref save from such a callback with `Handler(Looper.getMainLooper()).post(...)` (see `FragmentOptionsDisplay.onFontPicked`). In-process dialogs (e.g. the colour picker) are NOT affected.
+2. **`setTextAppearance(R.style.TextAppearance_AppCompat_*)` does not compile** here (the symbols are not in the project R class) — use `setTextSize` + `setTypeface` when building UI in code.
+3. **Upstream’s one-time migrations in `ApplicationEx.upgrade()`** (`if (version < 2343)`) compare the stored version code with bare upstream numbers and so never fire in the fork, whose code is eight digits. Left as is; 白い熊 decides per case.
 
 ## Commit convention — no Claude attribution
 
-Do **not** add any `Co-Authored-By: Claude …` trailer — nor a "🤖 Generated with Claude Code" / Anthropic-attribution line — to commit messages or PR bodies in this repo. 白い熊 does not want Claude attribution in the history; this **overrides** the harness's default to append such a trailer. End commit messages at the last line of the body. (The existing history was scrubbed of these trailers on 2026-06-08; the global rule lives in `~/.claude/CLAUDE.md`.)
+Do **not** add any `Co-Authored-By: Claude …` trailer — nor a “🤖 Generated with Claude Code” / Anthropic-attribution line — to commit messages or PR bodies in this repo. 白い熊 does not want Claude attribution in the history; this **overrides** the harness’s default to append such a trailer. End commit messages at the last line of the body. (The existing history was scrubbed of these trailers on 2026-06-08; the global rule lives in `~/.claude/CLAUDE.md`.)
