@@ -37,6 +37,24 @@ tasks.register("skItemRoles", Exec) {
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn "skItemRoles" }
 
+// shiroikuma fork: the in-app changelog is the fork changelog followed by the
+// changelog of FairEmail. The two are joined into a generated asset of the
+// github flavour, which overrides the CHANGELOG.md of main; the tracked files
+// keep the text of upstream.
+def skChangelogDir = layout.buildDirectory.dir("generated/sk-changelog").get().asFile
+tasks.register("skChangelog") {
+    def fork = rootProject.file("CHANGELOG-shiroikuma.md")
+    def upstream = rootProject.file("CHANGELOG.md")
+    def joined = new File(skChangelogDir, "CHANGELOG.md")
+    inputs.files(fork, upstream)
+    outputs.file(joined)
+    doLast {
+        joined.parentFile.mkdirs()
+        joined.setText(fork.getText("UTF-8") + "\n---\n\n" + upstream.getText("UTF-8"), "UTF-8")
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn "skChangelog" }
+
 android {
     //compileSdkExtension 4 // https://developer.android.com/guide/sdk-extensions
     //compileSdkPreview "VanillaIceCream"
@@ -91,6 +109,7 @@ android {
     sourceSets {
         github {
             java.srcDirs = ['src/main/java', 'src/github/java', 'src/extra/java']
+            assets.srcDir(skChangelogDir) // shiroikuma fork: see skChangelog
         }
         large {
             java.srcDirs = ['src/main/java', 'src/github/java', 'src/extra/java']
