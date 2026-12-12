@@ -18,7 +18,8 @@ props=gradle.properties
 build=$(sed -n 's/^BUILD_NUMBER=//p' "$props")
 code=$(sed -n 's/^FORK_VERSION_CODE=//p' "$props")
 [[ $build =~ ^[0-9]+$ && $code =~ ^[0-9]+$ ]] || { echo "BUILD_NUMBER or FORK_VERSION_CODE missing in $props" >&2; exit 1; }
-build=$((build + 1))
+# SK_FIRST_BUILD=1: first build on a new base, keep the counter (already +000).
+[[ ${SK_FIRST_BUILD:-0} == 1 ]] || build=$((build + 1))
 code=$((code + 1))
 upstream=$(sed -n 's/^def getVersionCode = { -> return \([0-9]*\) }$/\1/p' app/build.gradle)
 [[ -n $upstream ]] || { echo "getVersionCode not found in app/build.gradle" >&2; exit 1; }
