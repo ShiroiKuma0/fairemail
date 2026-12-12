@@ -2,6 +2,31 @@
 
 Changes this fork adds on top of stock FairEmail, newest first. Each release also lists the FairEmail versions it newly contains. FairEmail’s own complete changelog is `CHANGELOG.md`; the app shows this file above it.
 
+## 1.2344+000 — 2026-12-12
+
+### 白い熊 FairEmail
+
+* Rebased the fork onto upstream FairEmail 1.2344, 31 commits. All fork features are carried over unchanged. Japanese translations added for the three new connection strings
+
+### Upstream FairEmail 1.2344
+
+#### 1.2344 — 2026-12-12
+
+* Added Post Quantum Encryption only option (connection settings tab page)
+* Improved original message view scrolling
+* Small improvements and minor bug fixes
+* Bouncy Castle to [version 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/)
+* Updated [Public Suffix List](https://github.com/publicsuffix/list)
+* Updated [translations](https://crowdin.com/project/open-source-email)
+
+What this means in the app, beyond upstream’s own lines:
+
+* The FIPS mode switch is now called “Apply TLS restrictions” and carries a warning that enabling it can lead to connection problems
+* Search dialog: tapping outside the search box hides its suggestions
+* Junk and important handling no longer moves similar messages
+* POP3: messages still on the server but unknown locally are safeguarded
+* Setup recognises Fastmail custom domain names and Cox.net, which is served by Yahoo
+
 ## 1.2343+002 — 2026-12-08
 
 ### 白い熊 FairEmail
