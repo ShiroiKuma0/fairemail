@@ -2533,4 +2533,7 @@
     <string name="title_user_interaction">OpenPGP プロバイダーに転送しています</string>
     <string name="title_search_with_importance">重要度 (端末上のみ検索)</string>
     <string name="title_hint_vpn_settings">VPN リスト</string>
+    <string name="title_advanced_bouncy_castle_remark">有効にすると接続の問題が発生することがあります</string>
+    <string name="title_advanced_fips_mode">TLS の制限を適用する</string>
+    <string name="title_advanced_pq_only">耐量子暗号のみを使用する</string>
 </resources>
